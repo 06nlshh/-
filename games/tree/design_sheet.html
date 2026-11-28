@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>松松 SongSong · Q版圣诞树形象设计稿</title>
+<style>
+  :root{
+    --bg:#f7f5ef; --card:#ffffff; --ink:#2e3a2e; --ink2:#5c6b5c;
+    --green:#8fb58a; --green-d:#5e8a5b; --orange:#e9a86f; --line:#e4e9e0;
+    --peach:#f3c9b6;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:88px 40px 70px;}
+  /* 左上角返回 3D 模型预览页 */
+  .back-button{position:fixed;left:24px;top:20px;z-index:20;display:inline-flex;align-items:center;gap:8px;
+    padding:9px 14px;border:1px solid var(--green);border-radius:13px;color:var(--green-d);background:#fff;
+    font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;
+    box-shadow:0 6px 18px #0001;transition:.18s ease;}
+  .back-button:hover{transform:translateY(-2px);background:#eef2e9;}
+  .back-button:active{transform:translateY(0);}
+  .back-button:focus-visible{outline:2px solid var(--green-d);outline-offset:3px;}
+  .back-arrow{font-size:17px;line-height:1;}
+
+  /* header */
+  header{display:flex;align-items:flex-end;justify-content:space-between;
+    border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:14px;}
+  header h1{font-size:44px;margin:0;letter-spacing:2px;font-weight:800;}
+  header h1 span{color:var(--green-d);}
+  .sub{color:var(--ink2);font-size:15px;margin-top:8px;letter-spacing:1px;}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+  .badge{border:1px solid var(--green);color:var(--green-d);border-radius:999px;
+    padding:6px 14px;font-size:12px;letter-spacing:1px;background:#fff;}
+  .badge.o{border-color:var(--orange);color:#b9743c;}
+
+  .lead{display:flex;gap:34px;align-items:center;padding:26px 0 10px;}
+  .lead .hero{width:280px;height:280px;border-radius:24px;overflow:hidden;
+    background:#f4f1ea;border:1px solid var(--line);flex:none;}
+  .lead .hero img{width:100%;height:100%;display:block;object-fit:cover;}
+  .lead .txt h2{font-size:26px;margin:0 0 12px;}
+  .lead .txt p{font-size:15px;line-height:1.9;color:var(--ink2);margin:0;max-width:720px;}
+
+  section{margin-top:40px;}
+  .sec-h{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .sec-h .no{background:var(--ink);color:#fff;width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;}
+  .sec-h h3{font-size:22px;margin:0;letter-spacing:1px;}
+  .sec-h .en{color:#a9b4a9;font-size:13px;letter-spacing:2px;margin-left:4px;}
+
+  /* view board */
+  .board{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .cell{background:#f4f1ea;border:1px dashed #cfd8cd;border-radius:14px;
+    padding:8px;display:flex;flex-direction:column;align-items:center;}
+  .cell img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;}
+  .cell .lbl{margin-top:8px;font-size:12px;color:var(--ink2);letter-spacing:1px;}
+  .cell.hero-cell{background:#eef2e9;border-style:solid;border-color:var(--green);}
+  .cell.hero-cell .lbl{color:var(--green-d);font-weight:700;}
+  .cell.c-top{grid-column:2;}
+  .cell.c-left45{grid-column:1;} .cell.c-front{grid-column:2;} .cell.c-right45{grid-column:3;}
+  .cell.c-left{grid-column:1;} .cell.c-back{grid-column:2;} .cell.c-right{grid-column:3;}
+  .cell.c-bottom{grid-column:2;}
+  .cell.dummy{border:none;background:transparent;}
+
+  /* breakdown */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;}
+  .card h4{margin:0 0 10px;font-size:16px;color:var(--green-d);display:flex;gap:8px;align-items:center;}
+  .card h4 i{width:8px;height:8px;background:var(--orange);border-radius:50%;display:inline-block;}
+  .card p,.card li{font-size:13.5px;line-height:1.85;color:var(--ink2);margin:0;}
+  .card ul{padding-left:18px;margin:0;}
+
+  /* palette */
+  .palette{display:flex;gap:14px;flex-wrap:wrap;}
+  .sw{width:150px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .sw .chunk{height:76px;}
+  .sw .info{padding:10px 12px;}
+  .sw .info b{font-size:13px;display:block;}
+  .sw .info code{font-size:11px;color:#98a398;}
+
+  .note{margin-top:18px;background:#eef2e9;border-left:4px solid var(--green-d);
+    border-radius:10px;padding:16px 20px;font-size:14px;line-height:1.85;color:var(--ink2);}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;
+    display:flex;justify-content:space-between;color:#9aa69a;font-size:12px;}
+  @media print{body{background:#fff;}.back-button{display:none;}}
+  @media (max-width:620px){
+    .wrap{padding:76px 18px 50px;}
+    .back-button{left:14px;top:14px;padding:8px 10px;font-size:11px;}
+  }
+  @media (max-width:400px){.back-label{display:none;}.back-button{padding:8px;}}
+</style>
+</head>
+<body>
+<a class="back-button" href="index.html" aria-label="返回 3D 模型预览页">
+  <span class="back-arrow" aria-hidden="true">←</span><span class="back-label">返回</span>
+</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>松松 <span>SongSong</span></h1>
+      <div class="sub">Q版圣诞树 IP 形象 · 角色设计稿 / CHARACTER DESIGN SHEET</div>
+    </div>
+    <div class="badges">
+      <span class="badge">治愈系 · 软萌</span>
+      <span class="badge">黏土质感</span>
+      <span class="badge o">3D · PBR</span>
+      <span class="badge o">8 标准视角</span>
+    </div>
+  </header>
+
+  <div class="lead">
+    <div class="hero"><img src="views/front.png" alt="正面"></div>
+    <div class="txt">
+      <h2>把一棵圣诞树，变成一个想抱抱的小伙伴</h2>
+      <p>在原稿的绿色 Q 版圣诞树基础上，我们保留了「三层树冠 + 圆脸笑颜 + 暖橘挂饰」的核心识别，
+      并对体块比例、表情细节与材质语言做了系统完善：树冠加厚为蓬松的波浪裙边，像穿着一件柔软的毛衣；
+      面部增加立体腮红与高光豆豆眼；四肢与靴子做了圆角处理，让整体更统一、更「捏得住」。
+      最终呈现为一只圆滚滚、笑眯眯、带一点害羞的治愈系圣诞树精灵。</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-h"><span class="no">01</span><h3>多视角细节图</h3><span class="en">TURNAROUND / 8 VIEWS</span></div>
+    <div class="board">
+      <div class="cell dummy"></div>
+      <div class="cell c-top"><img src="views/top.png"><div class="lbl">顶视图 · TOP</div></div>
+      <div class="cell dummy"></div>
+
+      <div class="cell c-left45"><img src="views/frontleft.png"><div class="lbl">左前 45° · FRONT-LEFT</div></div>
+      <div class="cell hero-cell c-front"><img src="views/front.png"><div class="lbl">正视图 · FRONT（主视角）</div></div>
+      <div class="cell c-right45"><img src="views/frontright.png"><div class="lbl">右前 45° · FRONT-RIGHT</div></div>
+
+      <div class="cell c-left"><img src="views/left.png"><div class="lbl">左视图 · LEFT</div></div>
+      <div class="cell c-back"><img src="views/back.png"><div class="lbl">背视图 · BACK</div></div>
+      <div class="cell c-right"><img src="views/right.png"><div class="lbl">右视图 · RIGHT</div></div>
+
+      <div class="cell dummy"></div>
+      <div class="cell c-bottom"><img src="views/bottom.png"><div class="lbl">底视图 · BOTTOM</div></div>
+      <div class="cell dummy"></div>
+    </div>
+    <div class="note">💡 背面延续树冠的波浪层叠语言，无表情但保留挂饰；底部为两只深绿色圆头小靴，鞋底做了平整处理，保证站立稳定。八个视角结构一致、无穿帮。</div>
+  </section>
+
+  <section>
+    <div class="sec-h"><span class="no">02</span><h3>造型拆解</h3><span class="en">FORM BREAKDOWN</span></div>
+    <div class="grid3">
+      <div class="card"><h4><i></i>顶部 · 五角星</h4>
+        <p>暖橘色奶油星，五角做圆钝处理，无尖锐棱角，微微前倾贴合树尖，像戴了一顶小皇冠，是整体的视觉制高点。</p></div>
+      <div class="card"><h4><i></i>树冠 · 三层裙边</h4>
+        <p>由大到小三层递进，每层以连续的圆弧波浪收边，模拟蓬松针叶。厚度增加形成柔软的体积，第三层正面嵌入表情。</p></div>
+      <div class="card"><h4><i></i>表情 · 豆豆笑颜</h4>
+        <p>深棕色圆豆眼 + 上扬微笑弧线，配一对蜜桃粉立体腮红。眼睛带微小高光，让「呆萌」里透出一点机灵。</p></div>
+      <div class="card"><h4><i></i>挂饰 · 暖橘圆球</h4>
+        <p>香槟橘色球形挂饰散布于各层，大小错落、疏密有致；表面带轻微 PBR 光泽，与哑光树冠形成材质对比。</p></div>
+      <div class="card"><h4><i></i>四肢 · 短手短脚</h4>
+        <p>两侧圆柱短手自然下垂、末端圆润；底部一对深绿色小靴，圆头厚底，稳稳托住圆滚滚的身体。</p></div>
+      <div class="card"><h4><i></i>比例 · 1 : 1.2 头身</h4>
+        <p>整体接近 1:1.2 的超 Q 比例，重心低、上半身饱满，强化「矮萌」印象，适合做盲盒、贴纸与表情包。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><span class="no">03</span><h3>配色规范</h3><span class="en">COLOR PALETTE</span></div>
+    <div class="palette">
+      <div class="sw"><div class="chunk" style="background:#A9C9A0"></div><div class="info"><b>薄荷豆绿 · 主色</b><code>#A9C9A0</code></div></div>
+      <div class="sw"><div class="chunk" style="background:#8FB58A"></div><div class="info"><b>鼠尾草绿 · 暗部</b><code>#8FB58A</code></div></div>
+      <div class="sw"><div class="chunk" style="background:#F3C28C"></div><div class="info"><b>奶油暖橘 · 星/挂饰</b><code>#F3C28C</code></div></div>
+      <div class="sw"><div class="chunk" style="background:#F3C9B6"></div><div class="info"><b>蜜桃粉 · 腮红</b><code>#F3C9B6</code></div></div>
+      <div class="sw"><div class="chunk" style="background:#4A3B32"></div><div class="info"><b>深棕 · 五官</b><code>#4A3B32</code></div></div>
+      <div class="sw"><div class="chunk" style="background:#1E5631"></div><div class="info"><b>松针绿 · 靴子</b><code>#1E5631</code></div></div>
+    </div>
+    <div class="note">🎨 整体以低饱和的豆绿为主调，暖橘作为点缀色提亮节日气氛，深棕与松绿压住重心。材质统一为哑光软胶 / 黏土质感，仅在眼睛与挂饰处保留细微高光，避免过度反光破坏软萌感。</div>
+  </section>
+
+  <section>
+    <div class="sec-h"><span class="no">04</span><h3>设计思路总结</h3><span class="en">DESIGN RATIONALE</span></div>
+    <div class="grid3">
+      <div class="card"><h4><i></i>做减法</h4><ul>
+        <li>去掉真实圣诞树的尖锐与复杂枝杈</li>
+        <li>用连续的圆弧与波浪统一所有轮廓</li>
+        <li>信息只保留：星、树冠、表情、挂饰、手脚</li>
+      </ul></div>
+      <div class="card"><h4><i></i>拟人化</h4><ul>
+        <li>把第三层树冠当作「脸」，表情自然融入</li>
+        <li>短手短脚赋予情绪表达与互动感</li>
+        <li>腮红 + 微高光眼睛制造害羞的生动感</li>
+      </ul></div>
+      <div class="card"><h4><i></i>可延展</h4><ul>
+        <li>8 视角结构统一，方便建模与衍生</li>
+        <li>配色/材质规范清晰，便于系列化换装</li>
+        <li>适配盲盒、表情包、贴纸、周边等场景</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>松松 SongSong · Q版圣诞树形象设计稿</span>
+    <span>基于原稿完善 · 3D 多视角渲染 · 2026</span>
+  </footer>
+</div>
+</body>
+</html>

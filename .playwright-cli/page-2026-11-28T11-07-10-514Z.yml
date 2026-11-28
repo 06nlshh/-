@@ -1,0 +1,22 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - button "返回城堡互动页" [ref=e4] [cursor=pointer]:
+      - generic [aria-hidden] [ref=e5]: ←
+      - generic [ref=e6]: 返回
+    - generic [ref=e7]:
+      - generic [aria-hidden] [ref=e8]: 🎞️
+      - generic [ref=e9]:
+        - heading "圣诞影像" [level=1] [ref=e10]
+        - paragraph [ref=e11]: CHRISTMAS STORY
+    - generic [ref=e12]: ✦ 圣诞限定 · 冬日祝福 ✦
+  - region "圣诞介绍影片" [ref=e13]:
+    - generic "圣诞介绍视频" [ref=e15]: 您的浏览器不支持视频播放，请更换现代浏览器打开。
+    - generic [ref=e16]:
+      - strong [ref=e18]: 把冬天的祝福，讲给你听
+      - button "↻ 重播" [ref=e20] [cursor=pointer]
+      - generic [ref=e21]: ♪ 视频已静音自动播放，点击右下角图标可开启声音
+  - generic [ref=e22]:
+    - generic [ref=e23]:
+      - strong [ref=e24]: 提示：
+      - text: 点击左上角「返回」回到圣诞城堡
+    - generic [ref=e25]: 愿这个冬天，所有美好都如约而至 ✨

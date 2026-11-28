@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>&#x6C34;&#x679C;&#x5207;&#x5207;&#x4E50; - &#x6444;&#x50CF;&#x5934;&#x4E92;&#x52A8;</title>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#18222b;--cream:#fff8e8;--coral:#ff5d5d;--mint:#66d6ad;--yellow:#ffd166}
+html,body{height:100%;overflow:hidden;background:var(--cream);color:var(--ink);font-family:"Trebuchet MS","PingFang SC","Microsoft YaHei",sans-serif}
+body{display:flex;align-items:center;justify-content:center;padding:18px}
+#game{position:relative;width:min(1100px,100%);height:min(760px,100%);min-height:520px;overflow:hidden;border:3px solid var(--ink);border-radius:28px;background:#b8e9dc;box-shadow:10px 12px 0 var(--ink)}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.25;filter:saturate(.8)}
+#playfield,#trail{position:absolute;inset:0;width:100%;height:100%}
+#playfield{z-index:2}#trail{z-index:3;pointer-events:none}
+.topbar{position:absolute;z-index:20;top:20px;left:24px;right:24px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.back-button{pointer-events:auto;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:3px solid var(--ink);border-radius:14px;background:rgba(255,248,232,.92);color:var(--ink);font:inherit;font-weight:900;font-size:.85rem;cursor:pointer;box-shadow:4px 4px 0 rgba(24,34,43,.2);transition:transform .15s,box-shadow .15s}
+.back-button:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 rgba(24,34,43,.2)}
+.back-button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(24,34,43,.2)}
+.back-button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.back-arrow{font-size:1.1rem;line-height:1}
+.brand{font-size:clamp(1.1rem,3vw,1.8rem);font-weight:900;letter-spacing:.03em}.brand small{display:block;font-size:.7rem;letter-spacing:.14em;margin-top:3px}
+.stats{display:flex;gap:10px}.stat{min-width:94px;padding:9px 13px;border:2px solid var(--ink);border-radius:14px;background:rgba(255,248,232,.9);text-align:center;box-shadow:4px 4px 0 rgba(24,34,43,.2)}.stat b{display:block;font-size:1.45rem;line-height:1}.stat span{font-size:.65rem;font-weight:700;letter-spacing:.12em}
+.status{position:absolute;z-index:5;left:50%;top:78px;transform:translateX(-50%);padding:8px 15px;border:2px solid var(--ink);border-radius:999px;background:rgba(255,248,232,.9);font-size:.78rem;font-weight:700;white-space:nowrap}
+.hint{position:absolute;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);padding:8px 15px;border-radius:999px;background:rgba(24,34,43,.85);color:var(--cream);font-size:.72rem;white-space:nowrap}
+.overlay{position:absolute;z-index:10;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(255,248,232,.94)}.overlay.hidden{display:none}.overlay h1{font-size:clamp(2rem,7vw,4.8rem);line-height:1;margin-bottom:12px}.overlay p{max-width:450px;line-height:1.6;font-size:.9rem}.overlay .big-score{font-size:clamp(4rem,14vw,8rem);font-weight:900;color:var(--coral);line-height:1;margin:14px 0}.overlay .sub{font-weight:700;color:#50616b}.btn{margin-top:22px;padding:12px 26px;border:3px solid var(--ink);border-radius:14px;background:var(--coral);color:#fff;font:inherit;font-weight:900;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .15s,box-shadow .15s}.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.loader{width:34px;height:34px;margin:18px auto;border:4px solid rgba(24,34,43,.2);border-top-color:var(--coral);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){body{padding:8px}#game{min-height:440px;height:calc(100dvh - 16px);border-radius:20px;box-shadow:6px 7px 0 var(--ink)}.topbar{top:14px;left:14px;right:14px}.stat{min-width:68px;padding:7px 8px}.stat b{font-size:1.15rem}.status{top:68px;font-size:.68rem}.hint{bottom:12px;font-size:.62rem;max-width:90%;overflow:hidden;text-overflow:ellipsis}.brand small{font-size:.55rem}}
+/* 返回城堡：泡泡横飘 + 画面渐变 */
+.bubble-drift{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none}
+.drift-castle{position:absolute;inset:0;z-index:1;background:url("castle-preview.jpg") center center/cover no-repeat;opacity:0;animation:driftCastle 1050ms ease-in-out 180ms forwards}
+@keyframes driftCastle{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
+.drift-bubble{position:absolute;z-index:2;left:-18vw;top:var(--top);width:var(--size);height:var(--size);border:1px solid rgba(255,255,255,.72);border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.28) 26%,rgba(255,232,190,.12) 55%,rgba(150,205,235,.24) 78%,rgba(255,255,255,.5) 100%);opacity:0;will-change:transform,opacity;animation:driftAcross var(--duration) linear var(--delay) forwards}
+@keyframes driftAcross{0%{opacity:0;transform:translate3d(0,0,0) scale(.55)}14%{opacity:.92}82%{opacity:.92}100%{opacity:0;transform:translate3d(132vw,var(--rise),0) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.loader{animation:none}.drift-castle{opacity:1;animation:none}.drift-bubble{display:none}}
+</style>
+</head>
+<body>
+<main id="game">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="playfield"></canvas><canvas id="trail"></canvas>
+  <div class="topbar"><button class="back-button" id="backBtn" type="button" aria-label="返回城堡互动页"><span class="back-arrow" aria-hidden="true">←</span><span>返回</span></button><div class="brand">&#x6C34;&#x679C;&#x5207;&#x5207;&#x4E50;<small>FRUIT SLICE / CAMERA 16</small></div><div class="stats"><div class="stat"><b id="score">0</b><span>&#x5F97;&#x5206;</span></div><div class="stat"><b id="time">60</b><span>&#x79D2;</span></div></div></div>
+  <div class="status" id="status">&#x6B63;&#x5728;&#x51C6;&#x5907;&#x624B;&#x90E8;&#x8BC6;&#x522B;...</div><div class="hint">&#x4F38;&#x51FA;&#x98DF;&#x6307;&#x6ED1;&#x52A8;&#x5207;&#x6C34;&#x679C; - &#x4E00;&#x9897;&#x6C34;&#x679C; +1 &#x5206;</div>
+  <section class="overlay" id="loading"><div class="loader"></div><p id="loadingText">&#x6B63;&#x5728;&#x52A0;&#x8F7D;&#x6444;&#x50CF;&#x5934;&#x4E0E;&#x624B;&#x90E8;&#x8BC6;&#x522B;...</p></section>
+  <section class="overlay hidden" id="start"><h1>&#x51C6;&#x5907;&#x5207;&#x6C34;&#x679C;!</h1><p>&#x7528;&#x98DF;&#x6307;&#x5FEB;&#x901F;&#x5212;&#x8FC7;&#x753B;&#x9762;&#x4E2D;&#x7684;&#x6C34;&#x679C;&#x3002;&#x51C6;&#x5907;&#x597D;&#x540E;&#x70B9;&#x51FB;&#x5F00;&#x59CB;&#xFF0C;&#x6E38;&#x620F;&#x5C06;&#x6301;&#x7EED; 60 &#x79D2;&#x3002;</p><button class="btn" id="startBtn">&#x5F00;&#x59CB;&#x6E38;&#x620F;</button></section>
+  <section class="overlay hidden" id="result"><p class="sub">&#x672C;&#x5C40;&#x7ED3;&#x675F; - &#x4F60;&#x7684;&#x6218;&#x7EE9;</p><div class="big-score" id="finalScore">0</div><p>&#x5207;&#x4E2D;&#x4E86;&#x8FD9;&#x4E48;&#x591A;&#x9897;&#x6C34;&#x679C;&#xFF0C;&#x624B;&#x611F;&#x4E0D;&#x9519;&#x3002;</p><button class="btn" id="againBtn">&#x518D;&#x6765;&#x4E00;&#x5C40;</button></section>
+  <section class="overlay hidden" id="error"><h1>&#x6444;&#x50CF;&#x5934;&#x672A;&#x8FDE;&#x63A5;</h1><p id="errorText">&#x8BF7;&#x5141;&#x8BB8;&#x6D4F;&#x89C8;&#x5668;&#x8BBF;&#x95EE;&#x6444;&#x50CF;&#x5934;&#xFF0C;&#x5E76;&#x4F7F;&#x7528; HTTPS &#x6216; localhost &#x6253;&#x5F00;&#x9875;&#x9762;&#x3002;</p><button class="btn" id="retryBtn">&#x91CD;&#x8BD5;</button></section>
+</main>
+<script>
+(function(){
+'use strict';
+const video=document.getElementById('video'), field=document.getElementById('playfield'), trail=document.getElementById('trail');
+const ctx=field.getContext('2d'), trailCtx=trail.getContext('2d');
+const scoreEl=document.getElementById('score'), timeEl=document.getElementById('time'), statusEl=document.getElementById('status');
+const loading=document.getElementById('loading'), startPanel=document.getElementById('start'), resultPanel=document.getElementById('result'), errorPanel=document.getElementById('error');
+const finalScore=document.getElementById('finalScore'), startBtn=document.getElementById('startBtn'), againBtn=document.getElementById('againBtn'), retryBtn=document.getElementById('retryBtn');
+const CASTLE_PAGE_URL='../../index.html#castle';
+let leaving=false;
+function goBackToCastle(){
+  leaving=true;gameActive=false;clearInterval(timer);cancelAnimationFrame(raf);
+  try{video.srcObject&&video.srcObject.getTracks().forEach(t=>t.stop())}catch(e){}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){location.href=CASTLE_PAGE_URL;return}
+  const overlay=document.createElement('div');overlay.className='bubble-drift';overlay.setAttribute('aria-hidden','true');
+  const fragment=document.createDocumentFragment();
+  for(let i=0;i<26;i++){const b=document.createElement('span');b.className='drift-bubble';b.style.setProperty('--size',Math.round(18+Math.random()*86)+'px');b.style.setProperty('--top',(Math.random()*100).toFixed(1)+'vh');b.style.setProperty('--delay',Math.round(Math.random()*380)+'ms');b.style.setProperty('--duration',Math.round(820+Math.random()*620)+'ms');b.style.setProperty('--rise',Math.round((Math.random()*2-1)*70)+'px');fragment.appendChild(b)}
+  const castle=document.createElement('div');castle.className='drift-castle';overlay.append(castle,fragment);document.body.appendChild(overlay);
+  setTimeout(()=>{location.href=CASTLE_PAGE_URL},1650);
+}
+document.getElementById('backBtn').addEventListener('click',goBackToCastle);
+addEventListener('load',()=>{const preload=new Image();preload.src='castle-preview.jpg'});
+let W=0,H=0,dpr=1,hand=null,previousTip=null,fruits=[],particles=[],score=0,seconds=60,lastFrame=0,lastSpawn=0,gameActive=false,timer=null,raf=0,detectErrors=0,frameCount=0;
+const colors=[['#ff5d5d','#ff9b71'],['#ffd166','#f7a928'],['#66d6ad','#2fa986'],['#ee82c9','#b85baf'],['#ff8c42','#e85d04']];
+const names=['🍎','🍊','🍉','🍓','🍋'];
+function resize(){const r=field.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;field.width=W*dpr;field.height=H*dpr;trail.width=W*dpr;trail.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);trailCtx.setTransform(dpr,0,0,dpr,0,0)}
+function show(panel){[loading,startPanel,resultPanel,errorPanel].forEach(el=>el.classList.add('hidden'));panel.classList.remove('hidden')}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function spawn(){const r=25+Math.random()*13;fruits.push({x:r+Math.random()*(W-r*2),y:-r-12,vx:(Math.random()-.5)*.8,vy:2.8+Math.random()*1.8,r:r,rot:Math.random()*6.28,spin:(Math.random()-.5)*.08,cut:false,c:colors[Math.floor(Math.random()*colors.length)],name:names[Math.floor(Math.random()*names.length)]})}
+function resetGame(){score=0;seconds=60;fruits=[];particles=[];previousTip=null;scoreEl.textContent='0';timeEl.textContent='60'}
+function startGame(){resetGame();gameActive=true;startPanel.classList.add('hidden');resultPanel.classList.add('hidden');statusEl.textContent='Game on - slice fruit';lastFrame=performance.now();lastSpawn=lastFrame;timer=setInterval(function(){if(!gameActive)return;seconds--;timeEl.textContent=seconds;if(seconds<=0)endGame()},1000);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function endGame(){if(!gameActive)return;gameActive=false;clearInterval(timer);finalScore.textContent=score;statusEl.textContent='本局结束';show(resultPanel)}
+function burst(x,y,color){for(let i=0;i<12;i++)particles.push({x:x,y:y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5-1,life:1,color:color})}
+function lineCircle(x1,y1,x2,y2,c){const dx=x2-x1,dy=y2-y1,len=dx*dx+dy*dy;let t=len?((c.x-x1)*dx+(c.y-y1)*dy)/len:0;t=clamp(t,0,1);return Math.hypot(c.x-(x1+dx*t),c.y-(y1+dy*t))<c.r+10}
+function cutAt(a,b){fruits.forEach(f=>{if(!f.cut&&lineCircle(a.x,a.y,b.x,b.y,f)){f.cut=true;score++;scoreEl.textContent=score;burst(f.x,f.y,f.c[0])}})}
+function drawFruit(f){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.shadowColor='rgba(24,34,43,.22)';ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.fillStyle=f.c[0];ctx.beginPath();ctx.arc(0,0,f.r,0,Math.PI*2);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle=f.c[1];ctx.beginPath();ctx.arc(-f.r*.25,-f.r*.28,f.r*.3,0,Math.PI*2);ctx.fill();ctx.font=f.r*1.1+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.name,0,2);ctx.restore()}
+function draw(){ctx.clearRect(0,0,W,H);fruits.forEach(drawFruit);particles.forEach(p=>{ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5)});ctx.globalAlpha=1}
+function update(dt,now){if(now-lastSpawn>650){spawn();lastSpawn=now}fruits.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=.012*dt;f.rot+=f.spin*dt});fruits=fruits.filter(f=>f.y<H+80&&!f.cut);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.12*dt;p.life-=.035*dt});particles=particles.filter(p=>p.life>0)}
+function drawTrail(){trailCtx.clearRect(0,0,W,H);if(!hand)return;trailCtx.shadowColor='#ff5d5d';trailCtx.shadowBlur=18;trailCtx.fillStyle='#fff8e8';trailCtx.beginPath();trailCtx.arc(hand.x,hand.y,9,0,Math.PI*2);trailCtx.fill();if(!previousTip)return;trailCtx.lineCap='round';trailCtx.strokeStyle='#fff8e8';trailCtx.lineWidth=8;trailCtx.beginPath();trailCtx.moveTo(previousTip.x,previousTip.y);trailCtx.lineTo(hand.x,hand.y);trailCtx.stroke();trailCtx.shadowBlur=0;trailCtx.strokeStyle='#ff5d5d';trailCtx.lineWidth=3;trailCtx.stroke()}
+function loop(now){if(!gameActive)return;const dt=Math.min(2.2,(now-lastFrame)/16.67);lastFrame=now;update(dt,now);draw();drawTrail();if(hand&&previousTip)cutAt(previousTip,hand);previousTip=hand?{x:hand.x,y:hand.y}:null;raf=requestAnimationFrame(loop)}
+function onResults(results){const list=results.multiHandLandmarks;if(list&&list.length){const tip=list[0][8];hand={x:(1-tip.x)*W,y:tip.y*H};statusEl.textContent=gameActive?'Hand detected - move to slice':'Hand detected - ready'}else{hand=null;if(gameActive&&frameCount%12===0)statusEl.textContent='No hand detected - show your hand'}if(!gameActive)drawTrail()}
+async function init(){if(typeof Hands==='undefined')throw new Error('Hands model failed to load');const hands=new Hands({locateFile:file=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+file});hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.3,minTrackingConfidence:.3});hands.onResults(onResults);const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});video.srcObject=stream;await video.play();resize();window.addEventListener('resize',resize);async function detect(){if(leaving)return;if(video.readyState>=2){try{await hands.send({image:video});detectErrors=0}catch(e){detectErrors++;if(detectErrors===3){statusEl.textContent='Hand model error - reload the page';console.error('MediaPipe Hands frame error:',e)}}}frameCount++;requestAnimationFrame(detect)}detect();loading.classList.add('hidden');show(startPanel);statusEl.textContent='Hands ready'}
+startBtn.onclick=startGame;againBtn.onclick=startGame;retryBtn.onclick=function(){location.reload()};
+init().catch(function(e){console.error(e);loading.classList.add('hidden');document.getElementById('errorText').textContent=e.message||'Camera unavailable';show(errorPanel)});
+})();
+</script>
+</body>
+</html>
+
+
+

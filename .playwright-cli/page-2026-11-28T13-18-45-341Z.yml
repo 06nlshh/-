@@ -1,0 +1,111 @@
+- generic [active] [ref=e1]:
+  - link "返回 3D 模型预览页" [ref=e2] [cursor=pointer]:
+    - /url: index.html
+    - generic [aria-hidden] [ref=e3]: ←
+    - generic [ref=e4]: 返回
+  - generic [ref=e5]:
+    - banner [ref=e6]:
+      - generic [ref=e7]:
+        - heading "松松 SongSong" [level=1] [ref=e8]
+        - generic [ref=e9]: Q版圣诞树 IP 形象 · 角色设计稿 / CHARACTER DESIGN SHEET
+      - generic [ref=e10]:
+        - generic [ref=e11]: 治愈系 · 软萌
+        - generic [ref=e12]: 黏土质感
+        - generic [ref=e13]: 3D · PBR
+        - generic [ref=e14]: 8 标准视角
+    - generic [ref=e15]:
+      - img "正面" [ref=e17]
+      - generic [ref=e18]:
+        - heading "把一棵圣诞树，变成一个想抱抱的小伙伴" [level=2] [ref=e19]
+        - paragraph [ref=e20]: 在原稿的绿色 Q 版圣诞树基础上，我们保留了「三层树冠 + 圆脸笑颜 + 暖橘挂饰」的核心识别， 并对体块比例、表情细节与材质语言做了系统完善：树冠加厚为蓬松的波浪裙边，像穿着一件柔软的毛衣； 面部增加立体腮红与高光豆豆眼；四肢与靴子做了圆角处理，让整体更统一、更「捏得住」。 最终呈现为一只圆滚滚、笑眯眯、带一点害羞的治愈系圣诞树精灵。
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - generic [ref=e23]: "01"
+        - heading "多视角细节图" [level=3] [ref=e24]
+        - generic [ref=e25]: TURNAROUND / 8 VIEWS
+      - generic [ref=e26]:
+        - generic [ref=e28]: 顶视图 · TOP
+        - generic [ref=e32]: 左前 45° · FRONT-LEFT
+        - generic [ref=e35]: 正视图 · FRONT（主视角）
+        - generic [ref=e38]: 右前 45° · FRONT-RIGHT
+        - generic [ref=e41]: 左视图 · LEFT
+        - generic [ref=e44]: 背视图 · BACK
+        - generic [ref=e47]: 右视图 · RIGHT
+        - generic [ref=e51]: 底视图 · BOTTOM
+      - generic [ref=e55]: 💡 背面延续树冠的波浪层叠语言，无表情但保留挂饰；底部为两只深绿色圆头小靴，鞋底做了平整处理，保证站立稳定。八个视角结构一致、无穿帮。
+    - generic [ref=e56]:
+      - generic [ref=e57]:
+        - generic [ref=e58]: "02"
+        - heading "造型拆解" [level=3] [ref=e59]
+        - generic [ref=e60]: FORM BREAKDOWN
+      - generic [ref=e61]:
+        - generic [ref=e62]:
+          - heading "顶部 · 五角星" [level=4] [ref=e63]
+          - paragraph [ref=e65]: 暖橘色奶油星，五角做圆钝处理，无尖锐棱角，微微前倾贴合树尖，像戴了一顶小皇冠，是整体的视觉制高点。
+        - generic [ref=e66]:
+          - heading "树冠 · 三层裙边" [level=4] [ref=e67]
+          - paragraph [ref=e69]: 由大到小三层递进，每层以连续的圆弧波浪收边，模拟蓬松针叶。厚度增加形成柔软的体积，第三层正面嵌入表情。
+        - generic [ref=e70]:
+          - heading "表情 · 豆豆笑颜" [level=4] [ref=e71]
+          - paragraph [ref=e73]: 深棕色圆豆眼 + 上扬微笑弧线，配一对蜜桃粉立体腮红。眼睛带微小高光，让「呆萌」里透出一点机灵。
+        - generic [ref=e74]:
+          - heading "挂饰 · 暖橘圆球" [level=4] [ref=e75]
+          - paragraph [ref=e77]: 香槟橘色球形挂饰散布于各层，大小错落、疏密有致；表面带轻微 PBR 光泽，与哑光树冠形成材质对比。
+        - generic [ref=e78]:
+          - heading "四肢 · 短手短脚" [level=4] [ref=e79]
+          - paragraph [ref=e81]: 两侧圆柱短手自然下垂、末端圆润；底部一对深绿色小靴，圆头厚底，稳稳托住圆滚滚的身体。
+        - generic [ref=e82]:
+          - 'heading "比例 · 1 : 1.2 头身" [level=4] [ref=e83]'
+          - paragraph [ref=e85]: 整体接近 1:1.2 的超 Q 比例，重心低、上半身饱满，强化「矮萌」印象，适合做盲盒、贴纸与表情包。
+    - generic [ref=e86]:
+      - generic [ref=e87]:
+        - generic [ref=e88]: "03"
+        - heading "配色规范" [level=3] [ref=e89]
+        - generic [ref=e90]: COLOR PALETTE
+      - generic [ref=e91]:
+        - generic [ref=e94]:
+          - generic [ref=e95]: 薄荷豆绿 · 主色
+          - code [ref=e96]: "#A9C9A0"
+        - generic [ref=e99]:
+          - generic [ref=e100]: 鼠尾草绿 · 暗部
+          - code [ref=e101]: "#8FB58A"
+        - generic [ref=e104]:
+          - generic [ref=e105]: 奶油暖橘 · 星/挂饰
+          - code [ref=e106]: "#F3C28C"
+        - generic [ref=e109]:
+          - generic [ref=e110]: 蜜桃粉 · 腮红
+          - code [ref=e111]: "#F3C9B6"
+        - generic [ref=e114]:
+          - generic [ref=e115]: 深棕 · 五官
+          - code [ref=e116]: "#4A3B32"
+        - generic [ref=e119]:
+          - generic [ref=e120]: 松针绿 · 靴子
+          - code [ref=e121]: "#1E5631"
+      - generic [ref=e122]: 🎨 整体以低饱和的豆绿为主调，暖橘作为点缀色提亮节日气氛，深棕与松绿压住重心。材质统一为哑光软胶 / 黏土质感，仅在眼睛与挂饰处保留细微高光，避免过度反光破坏软萌感。
+    - generic [ref=e123]:
+      - generic [ref=e124]:
+        - generic [ref=e125]: "04"
+        - heading "设计思路总结" [level=3] [ref=e126]
+        - generic [ref=e127]: DESIGN RATIONALE
+      - generic [ref=e128]:
+        - generic [ref=e129]:
+          - heading "做减法" [level=4] [ref=e130]
+          - list [ref=e132]:
+            - listitem [ref=e133]: 去掉真实圣诞树的尖锐与复杂枝杈
+            - listitem [ref=e134]: 用连续的圆弧与波浪统一所有轮廓
+            - listitem [ref=e135]: 信息只保留：星、树冠、表情、挂饰、手脚
+        - generic [ref=e136]:
+          - heading "拟人化" [level=4] [ref=e137]
+          - list [ref=e139]:
+            - listitem [ref=e140]: 把第三层树冠当作「脸」，表情自然融入
+            - listitem [ref=e141]: 短手短脚赋予情绪表达与互动感
+            - listitem [ref=e142]: 腮红 + 微高光眼睛制造害羞的生动感
+        - generic [ref=e143]:
+          - heading "可延展" [level=4] [ref=e144]
+          - list [ref=e146]:
+            - listitem [ref=e147]: 8 视角结构统一，方便建模与衍生
+            - listitem [ref=e148]: 配色/材质规范清晰，便于系列化换装
+            - listitem [ref=e149]: 适配盲盒、表情包、贴纸、周边等场景
+    - contentinfo [ref=e150]:
+      - generic [ref=e151]: 松松 SongSong · Q版圣诞树形象设计稿
+      - generic [ref=e152]: 基于原稿完善 · 3D 多视角渲染 · 2026

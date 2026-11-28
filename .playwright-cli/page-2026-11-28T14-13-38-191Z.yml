@@ -1,0 +1,8 @@
+- generic [active] [ref=e1]:
+  - button "返回城堡互动页" [ref=e3] [cursor=pointer]:
+    - generic [aria-hidden] [ref=e4]: ←
+    - generic [ref=e5]: 返回
+  - generic:
+    - paragraph: NOEL · MMXXVI
+    - heading "Merry Christmas" [level=1]
+  - generic: 伸出手或点击屏幕汇聚圣诞树

@@ -1,0 +1,18 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - heading "松松 SongSong" [level=1] [ref=e3]
+    - paragraph [ref=e4]: Q版圣诞树 · 3D 模型预览
+  - generic [ref=e5]:
+    - button "正面" [ref=e6] [cursor=pointer]
+    - button "左前45°" [ref=e7] [cursor=pointer]
+    - button "左侧" [ref=e8] [cursor=pointer]
+    - button "背面" [ref=e9] [cursor=pointer]
+    - button "右侧" [ref=e10] [cursor=pointer]
+    - button "顶视" [ref=e11] [cursor=pointer]
+    - button "底视" [ref=e12] [cursor=pointer]
+  - generic [ref=e13]: 🖱️ 拖拽旋转 · 滚轮缩放
+  - link "查看角色设计稿" [ref=e14] [cursor=pointer]:
+    - /url: design_sheet.html
+    - generic [aria-hidden] [ref=e15]: 📐
+    - generic [ref=e16]: 角色设计稿
+  - generic [ref=e17]: 模型加载中…

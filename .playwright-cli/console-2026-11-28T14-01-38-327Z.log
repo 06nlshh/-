@@ -1,0 +1,3 @@
+[    2979ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:8765/favicon.ico:1
+[    3433ms] [WARNING] Gesture init failed: NotAllowedError: Permission denied @ http://127.0.0.1:8765/games/finale/index.html:378
+[    6386ms] [ERROR] NotAllowedError: Permission denied @ http://127.0.0.1:8765/games/fruit/index.html:93

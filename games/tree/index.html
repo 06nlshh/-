@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>松松 SongSong · 3D 模型预览</title>
+<style>
+  html,body{margin:0;height:100%;background:#f4f1ea;overflow:hidden;
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;}
+  #c{width:100vw;height:100vh;display:block;}
+  /* 左上角返回按钮：与雪橇小游戏保持一致的样式与交互 */
+  .back-button{position:fixed;left:24px;top:20px;z-index:20;display:inline-flex;align-items:center;gap:8px;
+    padding:9px 14px;border:1px solid #e4b85c88;border-radius:13px;color:#ffe8ad;
+    background:rgba(7,21,39,.78);cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;
+    backdrop-filter:blur(8px);box-shadow:0 6px 18px #0002;transition:.18s ease;}
+  .back-button:hover{transform:translateY(-2px);background:#1d3858;border-color:#ffd76baa;}
+  .back-button:active{transform:translateY(0);}
+  .back-button:focus-visible{outline:2px solid #ffd76b;outline-offset:3px;}
+  .back-arrow{font-size:17px;line-height:1;}
+  .hud{position:fixed;left:24px;top:74px;z-index:10;color:#2e3a2e;}
+  .hud h1{font-size:22px;margin:0 0 4px;}
+  .hud p{font-size:13px;color:#5c6b5c;margin:0;}
+  .tip{position:fixed;left:24px;bottom:22px;z-index:10;font-size:12px;color:#7a887a;
+    background:rgba(255,255,255,.7);padding:8px 14px;border-radius:20px;}
+  /* 右下角：跳转角色设计稿 */
+  .sheet-button{position:fixed;right:24px;bottom:22px;z-index:10;display:inline-flex;align-items:center;gap:8px;
+    padding:9px 16px;border:1px solid #8fb58a;border-radius:20px;color:#5e8a5b;background:#fff;
+    font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;
+    box-shadow:0 6px 18px #0001;transition:.18s ease;}
+  .sheet-button:hover{transform:translateY(-2px);background:#eef2e9;}
+  .sheet-button:active{transform:translateY(0);}
+  .sheet-button:focus-visible{outline:2px solid #5e8a5b;outline-offset:3px;}
+  .sheet-icon{font-size:15px;line-height:1;}
+  .btns{position:fixed;right:24px;top:22px;z-index:10;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+  .btns button{border:1px solid #8fb58a;background:#fff;color:#5e8a5b;border-radius:20px;
+    padding:7px 14px;font-size:12px;cursor:pointer;}
+  .btns button:hover{background:#eef2e9;}
+  #status{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#7a887a;font-size:15px;}
+  /* ===== 返回城堡时的泡泡横飘转场（与雪橇小游戏一致） ===== */
+  .bubble-drift{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none;}
+  .drift-castle{position:absolute;inset:0;z-index:1;background:url("castle-preview.jpg") center center / cover no-repeat;
+    opacity:0;animation:driftCastle 1050ms ease-in-out 180ms forwards;}
+  @keyframes driftCastle{from{opacity:0;transform:scale(1.04);}to{opacity:1;transform:scale(1);}}
+  .drift-bubble{position:absolute;z-index:2;left:-18vw;top:var(--top);width:var(--size);height:var(--size);
+    border:1px solid rgba(255,255,255,.72);border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.28) 26%,
+      rgba(255,232,190,.12) 55%,rgba(150,205,235,.24) 78%,rgba(255,255,255,.5) 100%);
+    opacity:0;will-change:transform,opacity;animation:driftAcross var(--duration) linear var(--delay) forwards;}
+  @keyframes driftAcross{
+    0%{opacity:0;transform:translate3d(0,0,0) scale(.55);}
+    14%{opacity:.92;}
+    82%{opacity:.92;}
+    100%{opacity:0;transform:translate3d(132vw,var(--rise),0) scale(1.15);}
+  }
+  @media (prefers-reduced-motion: reduce){.drift-castle{opacity:1;animation:none;}.drift-bubble{display:none;}}
+  @media (max-width:620px){
+    .back-button{left:14px;top:14px;padding:8px 10px;font-size:11px;}
+    .hud{left:14px;top:64px;}
+    .hud h1{font-size:18px;}
+    .btns{right:14px;top:14px;max-width:52vw;}
+    .tip{left:14px;bottom:14px;font-size:11px;}
+    .sheet-button{right:14px;bottom:14px;padding:8px 11px;font-size:11px;}
+  }
+  @media (max-width:400px){.back-label{display:none;}.back-button{padding:8px;}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;}}
+</style>
+<script type="importmap">
+{"imports":{"three":"./js/three.module.js"}}
+</script>
+</head>
+<body>
+<button class="back-button" id="back-to-castle" type="button" aria-label="返回城堡互动页">
+  <span class="back-arrow" aria-hidden="true">←</span><span class="back-label">返回</span>
+</button>
+<div class="hud"><h1>松松 SongSong</h1><p>Q版圣诞树 · 3D 模型预览</p></div>
+<div class="btns">
+  <button onclick="go('front')">正面</button>
+  <button onclick="go('frontleft')">左前45°</button>
+  <button onclick="go('left')">左侧</button>
+  <button onclick="go('back')">背面</button>
+  <button onclick="go('right')">右侧</button>
+  <button onclick="go('top')">顶视</button>
+  <button onclick="go('bottom')">底视</button>
+</div>
+<div class="tip">🖱️ 拖拽旋转 · 滚轮缩放</div>
+<a class="sheet-button" href="design_sheet.html" aria-label="查看角色设计稿">
+  <span class="sheet-icon" aria-hidden="true">📐</span><span>角色设计稿</span>
+</a>
+<div id="status">模型加载中…</div>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './js/GLTFLoader.js';
+import { OrbitControls } from './js/OrbitControls.js';
+
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xf4f1ea);
+scene.add(new THREE.HemisphereLight(0xffffff,0xd9d2c5,2.0));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,6,6);scene.add(key);
+const fill=new THREE.DirectionalLight(0xfff0e0,1.0);fill.position.set(-5,2,-4);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,0.8);rim.position.set(0,-4,-6);scene.add(rim);
+
+const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,0.01,1000);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.08;
+controls.minDistance=0.5;controls.maxDistance=6;
+
+let center=new THREE.Vector3(),radius=1;
+new GLTFLoader().load('./christmas_tree.glb',(gltf)=>{
+  scene.add(gltf.scene);
+  const box=new THREE.Box3().setFromObject(gltf.scene);
+  box.getCenter(center);
+  radius=box.getBoundingSphere(new THREE.Sphere()).radius;
+  controls.target.copy(center);
+  document.getElementById('status').style.display='none';
+  go('front');
+},undefined,err=>{document.getElementById('status').textContent='加载失败: '+err;});
+
+function go(name){
+  const d=radius*2.9, y=center.y; let p;
+  switch(name){
+    case 'front':p=[0,y,d];break; case 'back':p=[0,y,-d];break;
+    case 'left':p=[-d,y,0];break; case 'right':p=[d,y,0];break;
+    case 'frontleft':p=[-d*.707,y,d*.707];break;
+    case 'frontright':p=[d*.707,y,d*.707];break;
+    case 'top':p=[0,y+d,.0001];break; case 'bottom':p=[0,y-d,.0001];break;
+    default:p=[0,y,d];
+  }
+  camera.position.set(...p);camera.lookAt(center);controls.update();
+}
+window.go=go;
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);})();
+
+/* ===== 返回城堡：与雪橇小游戏相同的泡泡横飘转场 ===== */
+const CASTLE_PAGE_URL='../../index.html#castle';
+let leaving=false;
+function goBackToCastle(){
+  if(leaving)return;
+  leaving=true;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){location.href=CASTLE_PAGE_URL;return;}
+  const overlay=document.createElement('div');
+  overlay.className='bubble-drift';
+  overlay.setAttribute('aria-hidden','true');
+  const fragment=document.createDocumentFragment();
+  const count=26;
+  for(let i=0;i<count;i+=1){
+    const bubble=document.createElement('span');
+    bubble.className='drift-bubble';
+    bubble.style.setProperty('--size',`${Math.round(18+Math.random()*86)}px`);
+    bubble.style.setProperty('--top',`${(Math.random()*100).toFixed(1)}vh`);
+    bubble.style.setProperty('--delay',`${Math.round(Math.random()*380)}ms`);
+    bubble.style.setProperty('--duration',`${Math.round(820+Math.random()*620)}ms`);
+    bubble.style.setProperty('--rise',`${Math.round((Math.random()*2-1)*70)}px`);
+    fragment.appendChild(bubble);
+  }
+  const castle=document.createElement('div');
+  castle.className='drift-castle';
+  overlay.append(castle,fragment);
+  document.body.appendChild(overlay);
+  setTimeout(()=>{location.href=CASTLE_PAGE_URL},1650);
+}
+document.getElementById('back-to-castle').addEventListener('click',goBackToCastle);
+// 提前缓存转场用的城堡图，避免点击返回时才开始下载造成卡顿
+addEventListener('load',()=>{const preload=new Image();preload.src='castle-preview.jpg';});
+</script>
+</body>
+</html>

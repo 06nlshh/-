@@ -1,0 +1,60 @@
+- main [ref=e2]:
+  - generic [ref=e5]:
+    - button "可左右旋转的圣诞城堡 3D 模型" [ref=e8]
+    - region "Live announcements":
+      - status
+  - generic:
+    - generic:
+      - generic:
+        - generic:
+          - button "透明泡泡中的圣诞苹果" [ref=e13]
+          - region "Live announcements":
+            - status
+        - generic [aria-hidden]: 戳破泡泡 · 切水果
+    - button "戳破苹果泡泡，进入切水果小游戏" [ref=e17] [cursor=pointer]
+    - generic:
+      - generic:
+        - generic:
+          - button "透明泡泡中的圣诞雪橇" [ref=e19]
+          - region "Live announcements":
+            - status
+        - generic [aria-hidden]: 戳破泡泡 · 开始滑行
+    - button "戳破雪橇泡泡，进入圣诞雪橇小游戏" [ref=e23] [cursor=pointer]
+    - generic:
+      - generic:
+        - generic:
+          - button "透明泡泡中的圣诞磁带" [ref=e25]
+          - region "Live announcements":
+            - status
+        - generic [aria-hidden]: 戳破泡泡 · 圣诞介绍
+    - button "戳破磁带泡泡，播放圣诞介绍视频" [ref=e29] [cursor=pointer]
+    - generic:
+      - generic:
+        - generic:
+          - button "透明泡泡中的圣诞树" [ref=e31]
+          - region "Live announcements":
+            - status
+        - generic [aria-hidden]: 戳破泡泡 · 遇见松松
+    - button "戳破圣诞树泡泡，进入松松 IP 形象互动页" [ref=e35] [cursor=pointer]
+  - generic [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]: ✦
+      - generic [ref=e39]:
+        - generic [ref=e40]: NOEL · 2026
+        - generic [ref=e41]: A CHRISTMAS WISH
+    - generic [ref=e42]: MERRY CHRISTMAS
+  - generic:
+    - paragraph: 圣诞限定 · 互动惊喜
+    - heading "打开这份 圣诞奇境" [level=1]: 打开这份圣诞奇境
+    - paragraph: 飘雪的街角，藏着一份来自冬天的礼物。
+  - button "打开圣诞礼盒":
+    - generic: 点击礼盒 · 开启惊喜
+  - generic [ref=e43]:
+    - paragraph [ref=e44]: SURPRISE UNLOCKED
+    - heading "圣诞城堡 已为你点亮" [level=2] [ref=e45]: 圣诞城堡已为你点亮
+    - paragraph [ref=e46]: 愿这个冬天，所有美好都如约而至。
+  - button "结束旅程，进入粒子圣诞树互动" [ref=e47] [cursor=pointer]:
+    - generic [aria-hidden] [ref=e48]: ✦
+    - generic [ref=e49]: 结束旅程
+    - generic [aria-hidden] [ref=e50]: →
+  - generic [ref=e51]: 旋转城堡，戳破泡泡，开启圣诞之旅

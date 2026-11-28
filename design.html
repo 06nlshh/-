@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="《圣诞奇境》互动网页设计说明：主题概念、体验流程、视觉系统、3D 建模三视图与四个小项目设计。" />
+  <title>圣诞奇境 · 网页设计说明 | NOEL 2026</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81f36'/%3E%3Cpath d='M32 10v44M10 32h44' stroke='%23f6d98a' stroke-width='7'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --paper: #fbf7ef;
+      --paper-2: #f4ecdd;
+      --card: #fffdf8;
+      --ink: #2b2724;
+      --muted: #7d7165;
+      --line: #e5d9c6;
+      --red: #c81f36;
+      --red-deep: #9e1a2c;
+      --gold: #c39238;
+      --gold-soft: #f6d98a;
+      --green: #4f7a5c;
+      --night: #10182b;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+
+    /* 顶部导航 */
+    .doc-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 68px;
+      padding: 0 clamp(20px, 4vw, 64px);
+      background: rgba(251, 247, 239, .92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .doc-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--serif);
+      font-weight: 700;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .doc-brand .mark { color: var(--red); font-size: 20px; }
+    .doc-brand small {
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: .28em;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .doc-nav nav { display: flex; gap: clamp(12px, 2vw, 28px); }
+    .doc-nav nav a {
+      font-size: 12px;
+      letter-spacing: .12em;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 0;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+    .doc-nav nav a:hover, .doc-nav nav a.active { color: var(--red); border-color: var(--red); }
+    .back-btn {
+      flex: none;
+      padding: 8px 16px;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      color: var(--red-deep);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-decoration: none;
+      transition: background .2s, color .2s;
+    }
+    .back-btn:hover { background: var(--gold); color: #fff; }
+    .progress {
+      position: fixed;
+      top: 67px;
+      left: 0;
+      height: 2px;
+      width: 0;
+      background: linear-gradient(90deg, var(--red), var(--gold));
+      z-index: 51;
+      transition: width .1s linear;
+    }
+
+    /* 封面 */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 30%, rgba(246,217,138,.14), transparent 32%),
+        radial-gradient(circle at 82% 78%, rgba(200,31,54,.18), transparent 38%),
+        var(--night);
+      color: #fff7e6;
+      padding: clamp(70px, 9vw, 130px) clamp(20px, 6vw, 96px) clamp(80px, 10vw, 140px);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(#fff 1px, transparent 1px),
+        radial-gradient(#f6d98a 1px, transparent 1px);
+      background-size: 90px 90px, 140px 140px;
+      background-position: 0 0, 40px 60px;
+      opacity: .22;
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 80px);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .kicker {
+      margin: 0 0 26px;
+      font-size: 11px;
+      letter-spacing: .42em;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(40px, 5.2vw, 76px);
+      line-height: 1.26;
+      font-weight: 600;
+      letter-spacing: .03em;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(105deg, #fff5d6 0%, var(--gold-soft) 45%, #d8a64e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lede {
+      max-width: 520px;
+      margin: 28px 0 0;
+      color: rgba(255,247,230,.78);
+      font-size: 15px;
+      line-height: 2;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(246,217,138,.24);
+      font-size: 11px;
+      letter-spacing: .14em;
+      color: rgba(255,247,230,.6);
+    }
+    .hero-cta {
+      display: inline-block;
+      margin-top: 36px;
+      padding: 12px 24px;
+      border: 1px solid rgba(246,217,138,.5);
+      border-radius: 999px;
+      color: var(--gold-soft);
+      font-size: 12px;
+      letter-spacing: .18em;
+      text-decoration: none;
+      transition: background .2s, transform .2s;
+    }
+    .hero-cta:hover { background: rgba(246,217,138,.12); transform: translateY(-2px); }
+    .hero-art { position: relative; }
+    .hero-art img {
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(246,217,138,.36);
+      box-shadow: 0 30px 70px rgba(0,0,0,.45);
+      transform: rotate(1.2deg);
+    }
+    .hero-art::after {
+      content: "参考视觉 · 雪夜礼物";
+      position: absolute;
+      right: 14px;
+      bottom: -14px;
+      font-size: 10px;
+      letter-spacing: .2em;
+      color: rgba(255,247,230,.65);
+    }
+
+    /* 通用章节 */
+    .section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(64px, 8vw, 110px) clamp(20px, 4vw, 40px);
+    }
+    .section.tinted { max-width: none; background: var(--paper-2); }
+    .section.tinted > .section-inner { max-width: 1240px; margin: 0 auto; }
+    .section-head { display: flex; align-items: flex-start; gap: 22px; margin-bottom: 44px; }
+    .section-head .num {
+      font-family: var(--serif);
+      font-size: 42px;
+      line-height: 1;
+      color: var(--gold);
+      opacity: .85;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 10px;
+      letter-spacing: .38em;
+      color: var(--red);
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+    .section-head .sub { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .two-col { display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(30px, 5vw, 70px); }
+    .prose p { margin: 0 0 18px; color: #514a43; }
+    .prose strong { color: var(--red-deep); }
+    .quote-card {
+      align-self: start;
+      padding: 34px 30px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--red);
+      border-radius: 4px 14px 14px 4px;
+      box-shadow: 0 14px 40px rgba(80,56,30,.06);
+    }
+    .quote-card p { margin: 0; font-family: var(--serif); font-size: 20px; line-height: 1.8; }
+    .quote-card .quote-by { margin-top: 18px; font-family: var(--sans); font-size: 11px; letter-spacing: .18em; color: var(--muted); }
+    .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 46px; }
+    .chip {
+      padding: 20px 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .chip b { display: block; font-family: var(--serif); font-size: 17px; color: var(--red-deep); }
+    .chip span { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+
+    /* 流程 */
+    .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step {
+      position: relative;
+      padding: 28px 26px 26px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(80,56,30,.05);
+    }
+    .step::after {
+      content: "→";
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-size: 18px;
+      z-index: 2;
+    }
+    .step:nth-child(3n)::after { display: none; }
+    .step .step-n { font-family: var(--serif); font-size: 30px; color: var(--gold); line-height: 1; }
+    .step h3 { margin: 12px 0 8px; font-family: var(--serif); font-size: 19px; font-weight: 600; }
+    .step p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.9; }
+    .flow-note {
+      margin: 26px 0 0;
+      padding: 16px 20px;
+      border-left: 3px solid var(--gold);
+      background: rgba(246,217,138,.18);
+      font-size: 13px;
+      color: #6a5e4f;
+    }
+
+    /* 视觉系统 */
+    .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .swatch {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .swatch i { display: block; height: 92px; }
+    .swatch div { padding: 14px 12px 16px; }
+    .swatch b { display: block; font-family: var(--serif); font-size: 14px; }
+    .swatch code { font-size: 10px; color: var(--muted); letter-spacing: .06em; }
+    .swatch span { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .type-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 34px; }
+    .type-card { padding: 26px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+    .type-card h4 { margin: 0 0 6px; font-family: var(--serif); font-size: 34px; font-weight: 600; }
+    .type-card p { margin: 0; font-size: 12px; color: var(--muted); }
+    .motion-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+    .motion-list div { padding: 16px; border: 1px dashed var(--gold); border-radius: 10px; font-size: 12px; color: #6a5e4f; }
+    .motion-list b { display: block; color: var(--red-deep); margin-bottom: 4px; font-size: 13px; }
+
+    /* 建模 */
+    .process-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 46px;
+    }
+    .process-bar div {
+      padding: 14px 10px;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 12px;
+      color: #6a5e4f;
+    }
+    .process-bar b { display: block; color: var(--red); font-size: 10px; letter-spacing: .16em; margin-bottom: 4px; }
+    .model-block {
+      padding: clamp(22px, 3vw, 36px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 16px 44px rgba(80,56,30,.06);
+      margin-bottom: 34px;
+    }
+    .model-head { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+    .tag {
+      padding: 4px 12px;
+      background: var(--red);
+      color: #fff8e8;
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: .18em;
+    }
+    .model-head h3 { margin: 0; font-family: var(--serif); font-size: 26px; font-weight: 600; }
+    .model-head p { margin: 0; font-size: 12px; color: var(--muted); }
+    .model-grid { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 60%); gap: 20px; align-items: stretch; }
+    figure { margin: 0; }
+    figure img { width: 100%; height: auto; border-radius: 10px; }
+    .ref-figure { display: flex; flex-direction: column; }
+    .ref-figure img {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 300px;
+      min-height: 0;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    figcaption { margin-top: 10px; font-size: 11px; letter-spacing: .1em; color: var(--muted); text-align: center; }
+
+    /* 灰模三视图：三张视角图统一尺寸、统一底色展示 */
+    .views-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .view-panel { margin: 0; min-width: 0; }
+    .view-label { display: block; margin-bottom: 6px; text-align: center; font-size: 10px; letter-spacing: .14em; color: var(--muted); }
+    .view-frame {
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #3f3f3f;
+      border: 1px solid #3f3f3f;
+      border-radius: 10px;
+    }
+    .view-frame img { width: 100%; height: 100%; object-fit: contain; }
+    .views-caption { margin-top: 10px; }
+    .model-grid .view-frame { height: 300px; }
+    .spec-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+    .spec-list li { padding: 14px 16px; background: var(--paper); border-radius: 10px; font-size: 12px; color: #6a5e4f; }
+    .spec-list b { display: block; color: var(--red-deep); margin-bottom: 4px; font-size: 13px; }
+    .subhead {
+      margin: 56px 0 22px;
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .icon-row {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+      min-height: 428px;
+      padding: 22px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin-bottom: 22px;
+    }
+    .icon-ref figure { width: 280px; }
+    .icon-ref img {
+      width: 280px;
+      height: 280px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .icon-info .icon-label { font-size: 10px; letter-spacing: .24em; color: var(--gold); }
+    .icon-info h4 { margin: 6px 0 10px; font-family: var(--serif); font-size: 22px; font-weight: 600; }
+    .icon-info p { margin: 0 0 14px; font-size: 13px; color: #625950; }
+    .icon-file { display: inline-block; padding: 4px 10px; background: var(--paper-2); border-radius: 6px; font-size: 11px; color: var(--red-deep); }
+
+    /* 项目卡片 */
+    .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .project-card {
+      display: flex;
+      gap: 18px;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+    .project-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(80,56,30,.1); border-color: var(--gold); }
+    .project-card img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; flex: none; border: 1px solid var(--line); }
+    .project-card .pc-body { min-width: 0; }
+    .project-card h4 { margin: 2px 0 6px; font-family: var(--serif); font-size: 18px; }
+    .project-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.8; }
+    .project-card .pc-link { display: inline-block; margin-top: 8px; font-size: 11px; letter-spacing: .12em; color: var(--red); }
+
+    /* 技术与总结 */
+    .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .tech-card { padding: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    .tech-card h3 { margin: 0 0 14px; font-family: var(--serif); font-size: 20px; }
+    .tech-card ul { margin: 0; padding-left: 18px; color: #625950; font-size: 13px; }
+    .tech-card li { margin-bottom: 8px; }
+    .tech-card code { background: var(--paper-2); padding: 2px 6px; border-radius: 4px; font-size: 11px; color: var(--red-deep); }
+    .closing {
+      margin-top: 34px;
+      padding: 38px 30px;
+      text-align: center;
+      background: var(--night);
+      color: #fff7e6;
+      border-radius: 18px;
+    }
+    .closing p { margin: 0; font-family: var(--serif); font-size: clamp(18px, 2.4vw, 26px); line-height: 1.8; }
+    .closing small { display: block; margin-top: 14px; font-size: 11px; letter-spacing: .24em; color: var(--gold-soft); }
+    footer.doc-footer {
+      padding: 26px 20px 40px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .16em;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .doc-nav nav { display: none; }
+      .hero-inner, .two-col, .model-grid, .icon-row, .tech-grid { grid-template-columns: 1fr; }
+      .icon-row { min-height: 0; }
+      .icon-ref figure { width: 100%; max-width: 280px; }
+      .icon-ref img { width: 100%; height: auto; aspect-ratio: 1; }
+      .model-grid .view-frame { height: 260px; }
+      .flow, .chip-row, .palette { grid-template-columns: repeat(2, 1fr); }
+      .step::after { display: none; }
+      .motion-list { grid-template-columns: repeat(2, 1fr); }
+      .spec-list { grid-template-columns: 1fr; }
+      .project-grid { grid-template-columns: 1fr; }
+      .process-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .hero-art { order: -1; }
+      .flow, .chip-row, .palette, .type-row, .motion-list, .process-bar { grid-template-columns: 1fr; }
+      .section-head .num { font-size: 32px; }
+      .doc-brand small { display: none; }
+      .view-frame, .model-grid .view-frame { height: 180px; }
+      .views-strip { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="doc-nav">
+    <a class="doc-brand" href="index.html#castle"><span class="mark">✦</span> NOEL · 2026 <small>DESIGN NOTES</small></a>
+    <nav aria-label="文档目录">
+      <a href="#overview">项目概述</a>
+      <a href="#journey">体验流程</a>
+      <a href="#visual">视觉系统</a>
+      <a href="#model">建模三视图</a>
+      <a href="#projects">小项目</a>
+      <a href="#tech">实现总结</a>
+    </nav>
+    <a class="back-btn" href="index.html#castle">返回城堡 →</a>
+  </header>
+
+  <main>
+    <!-- 封面 -->
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <div>
+          <p class="kicker">A CHRISTMAS WISH · 网页设计说明</p>
+          <h1>打开礼物，<br /><em>开启一场圣诞奇境</em></h1>
+          <p class="lede">以圣诞节为主题，把“拆开一份礼物”的仪式感做成网页的第一句话。用户从雪夜街角出发，亲手拆开红色礼盒，走进一座被点亮的梦幻城堡，再顺着环绕城堡的四颗礼物泡泡，抵达四份各不相同的圣诞惊喜。</p>
+          <div class="hero-meta">
+            <span>项目 · 圣诞奇境互动网站</span>
+            <span>版本 · NOEL 2026</span>
+            <span>文档 · 设计说明</span>
+          </div>
+          <a class="hero-cta" href="#overview">开始阅读 ↓</a>
+        </div>
+        <div class="hero-art">
+          <img src="design-assets/gift-reference.jpg" alt="雪夜街道中的红色圣诞礼盒设计参考图" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 概述 -->
+    <section class="section" id="overview">
+      <div class="section-head">
+        <span class="num">01</span>
+        <div>
+          <p class="eyebrow">OVERVIEW</p>
+          <h2>项目概述 · 设计主题</h2>
+          <p class="sub">一份礼物，一座城堡，四段旅程。</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="prose">
+          <p>临近圣诞节，我们希望网页不只是一个“页面”，而是一段可以被<strong>亲手打开</strong>的节日体验。整个交互从第一视角开始：用户看到雪夜街角的一份红色礼盒，点击礼盒、掀开盒盖，光芒与粒子向外扩散，画面随即过渡为一座暖金色的 3D 圣诞城堡。</p>
+          <p>城堡是旅程的中枢。它可左右拖拽旋转，四周环绕着四颗由礼物图标悬浮而成的泡泡——苹果、雪橇、磁带、圣诞树。戳破任意一颗，便进入对应的小项目：<strong>水果切切乐、划雪橇、圣诞节介绍小视频、圣诞 IP 设计</strong>。当 exploration 结束，旅程以渐黑转场落幕，进入粒子圣诞树的许愿场景。</p>
+          <p>设计的重点在于“连贯的带入感”：从开盒、城堡、泡泡到小游戏，视觉语言、节奏与反馈保持一致，让每一次点击都像在拆开礼物的下一层。</p>
+        </div>
+        <aside class="quote-card">
+          <p>“把节日的温度，藏进一份需要亲手拆开的礼物里。”</p>
+          <p class="quote-by">— 核心设计概念</p>
+        </aside>
+      </div>
+      <div class="chip-row">
+        <div class="chip"><b>开盒仪式</b><span>第一视角拆礼物</span></div>
+        <div class="chip"><b>梦幻城堡</b><span>可旋转的 3D 中枢</span></div>
+        <div class="chip"><b>四重惊喜</b><span>环绕泡泡式导航</span></div>
+        <div class="chip"><b>温暖收尾</b><span>粒子圣诞树许愿</span></div>
+      </div>
+    </section>
+
+    <!-- 02 流程 -->
+    <section class="section tinted" id="journey">
+      <div class="section-inner">
+        <div class="section-head">
+          <span class="num">02</span>
+          <div>
+            <p class="eyebrow">USER JOURNEY</p>
+            <h2>体验流程 · 从礼物到城堡</h2>
+            <p class="sub">六个节点构成一条完整的“拆礼物”叙事线。</p>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="step"><span class="step-n">01</span><h3>雪夜街角 · 发现礼物</h3><p>飘雪街景作为首屏，红色礼盒居于视觉中心，呼吸光圈与文字提示引导点击。</p></div>
+          <div class="step"><span class="step-n">02</span><h3>拆开礼盒 · 光启旅程</h3><p>盒盖掀起、光芒扩散、粒子爆发，约 2.6 秒的开盒动画把情绪推向第一波高潮。</p></div>
+          <div class="step"><span class="step-n">03</span><h3>城堡点亮 · 自由环视</h3><p>城堡场景以圆形展开动效出现；GLB 模型支持左右 180° 拖拽，细节随视角变化。</p></div>
+          <div class="step"><span class="step-n">04</span><h3>四颗泡泡 · 环绕悬浮</h3><p>苹果、雪橇、磁带、圣诞树环绕城堡缓慢漂浮，独立热区让任何位置都能戳破。</p></div>
+          <div class="step"><span class="step-n">05</span><h3>四项互动 · 各自成趣</h3><p>分别进入切水果、滑雪橇、圣诞介绍视频与松松 IP 页面；返回时保持城堡直达状态。</p></div>
+          <div class="step"><span class="step-n">06</span><h3>结束旅程 · 许愿落幕</h3><p>整页渐黑转场，进入粒子圣诞树场景，为这段体验留下一个安静的收尾。</p></div>
+        </div>
+        <p class="flow-note">交互原则：每一步都要有“拆开下一层”的即时反馈，避免空屏与等待；从子页面返回时不重播开盒动画，保持旅程的连续性。</p>
+      </div>
+    </section>
+
+    <!-- 03 视觉 -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <span class="num">03</span>
+        <div>
+          <p class="eyebrow">VISUAL SYSTEM</p>
+          <h2>视觉系统 · 颜色、字体与动效</h2>
+          <p class="sub">暖红与香槟金构成节日主调，雪夜蓝负责托底。</p>
+        </div>
+      </div>
+      <div class="palette">
+        <div class="swatch"><i style="background:#c81f36"></i><div><b>圣诞红</b><code>#C81F36</code><span>礼盒、主按钮、强调</span></div></div>
+        <div class="swatch"><i style="background:#f6d98a"></i><div><b>香槟金</b><code>#F6D98A</code><span>描边、高光、文字渐变</span></div></div>
+        <div class="swatch"><i style="background:#10182b"></i><div><b>雪夜蓝</b><code>#10182B</code><span>场景底色、衬底</span></div></div>
+        <div class="swatch"><i style="background:#fff7e6"></i><div><b>奶油白</b><code>#FFF7E6</code><span>正文、积雪、暖光</span></div></div>
+        <div class="swatch"><i style="background:#4f7a5c"></i><div><b>松林绿</b><code>#4F7A5C</code><span>圣诞树、辅助色</span></div></div>
+      </div>
+      <div class="type-row">
+        <div class="type-card"><h4>圣诞奇境</h4><p>标题：衬线字体（思源宋体 / 宋体），字重 600，字距略放宽，营造童话与仪式感。</p></div>
+        <div class="type-card"><h4>MERRY CHRISTMAS</h4><p>正文与标签：无衬线字体，英文与数字采用宽字距，信息层级清晰、不抢画面。</p></div>
+      </div>
+      <div class="motion-list">
+        <div><b>飘雪循环</b>持续低频飘落，保持画面呼吸感</div>
+        <div><b>礼盒光圈</b>呼吸式缩放，明确唯一首屏热区</div>
+        <div><b>开盒转场</b>盖起、光散、粒子爆发，2.6 秒</div>
+        <div><b>泡泡破裂</b>缩放消失 + 转场提示，衔接子页面</div>
+      </div>
+    </section>
+
+    <!-- 04 建模 -->
+    <section class="section tinted" id="model">
+      <div class="section-inner">
+        <div class="section-head">
+          <span class="num">04</span>
+          <div>
+            <p class="eyebrow">3D MODELING · THREE VIEWS</p>
+            <h2>建模过程 · 从参考图到三视图</h2>
+            <p class="sub">先确定造型语言，再用正 / 侧 / 顶三视图校准体块与细节位置，最后进入 GLB 建模与场景集成。</p>
+          </div>
+        </div>
+
+        <div class="process-bar">
+          <div><b>STEP 01</b>设计参考图</div>
+          <div><b>STEP 02</b>造型提炼</div>
+          <div><b>STEP 03</b>三视图定稿</div>
+          <div><b>STEP 04</b>GLB 建模</div>
+          <div><b>STEP 05</b>场景集成</div>
+        </div>
+
+        <!-- 城堡 -->
+        <article class="model-block">
+          <div class="model-head">
+            <span class="tag">核心场景</span>
+            <h3>梦幻 3D 城堡</h3>
+            <p>castle-glb.glb · 可左右 180° 拖拽旋转</p>
+          </div>
+          <div class="model-grid">
+            <figure class="ref-figure">
+              <span class="view-label">设计参考图 · REFERENCE</span>
+              <img src="design-assets/castle-reference.jpg" alt="圣诞城堡设计参考图" />
+              <figcaption>雪夜街道中的礼物与城堡</figcaption>
+            </figure>
+            <figure class="views-figure">
+              <div class="views-strip">
+                <div class="view-panel">
+                  <span class="view-label">正视图 · FRONT</span>
+                  <div class="view-frame"><img src="design-assets/views/castle-front.jpg" alt="城堡正视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">侧视图 · SIDE</span>
+                  <div class="view-frame"><img src="design-assets/views/castle-side.jpg" alt="城堡侧视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">俯视图 · TOP</span>
+                  <div class="view-frame"><img src="design-assets/views/castle-top.jpg" alt="城堡俯视图灰模" /></div>
+                </div>
+              </div>
+              <figcaption class="views-caption">建模三视图 · 灰模渲染</figcaption>
+            </figure>
+          </div>
+          <ul class="spec-list">
+            <li><b>体块关系</b>中央主塔 + 四角塔楼 + 圆形红色基座，俯视四向对称。</li>
+            <li><b>造型语言</b>暖金尖顶、拱形金门、圣诞花环与雪花浮雕，圆润软胶质感。</li>
+            <li><b>场景适配</b>模型置于画面中心，四周预留泡泡轨道空间，光照与曝光统一。</li>
+          </ul>
+        </article>
+
+        <h3 class="subhead">四个项目图标 · 建模三视图</h3>
+
+        <article class="icon-row">
+          <div class="icon-ref">
+            <figure>
+              <img src="design-assets/icon-apple.jpg" alt="圣诞苹果图标参考图" />
+              <figcaption>参考图 · 苹果</figcaption>
+            </figure>
+          </div>
+          <div class="icon-views">
+            <figure>
+              <div class="views-strip">
+                <div class="view-panel">
+                  <span class="view-label">正视图 · FRONT</span>
+                  <div class="view-frame"><img src="design-assets/views/apple-front.png" alt="苹果正视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">侧视图 · SIDE</span>
+                  <div class="view-frame"><img src="design-assets/views/apple-side.png" alt="苹果侧视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">俯视图 · TOP</span>
+                  <div class="view-frame"><img src="design-assets/views/apple-top.png" alt="苹果俯视图灰模" /></div>
+                </div>
+              </div>
+              <figcaption class="views-caption">建模三视图 · 灰模渲染</figcaption>
+            </figure>
+            <div class="icon-info">
+              <span class="icon-label">ORNAMENT 01 · FRUIT</span>
+              <h4>水果切切乐 · 苹果</h4>
+              <p>红苹果作为主形体，顶部覆雪、表面点缀白色雪花浮雕，搭配棕色果柄与绿叶。三视图重点校准苹果的肩部凹陷、果柄偏置角度，以及俯视时五向雪花的分布节奏。</p>
+              <span class="icon-file">bubble-ornaments/apple.glb</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="icon-row">
+          <div class="icon-ref">
+            <figure>
+              <img src="design-assets/icon-sleigh.jpg" alt="圣诞雪橇图标参考图" />
+              <figcaption>参考图 · 雪橇</figcaption>
+            </figure>
+          </div>
+          <div class="icon-views">
+            <figure>
+              <div class="views-strip">
+                <div class="view-panel">
+                  <span class="view-label">侧视图 · SIDE</span>
+                  <div class="view-frame"><img src="design-assets/views/sleigh-side.png" alt="雪橇侧视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">正视图 · FRONT</span>
+                  <div class="view-frame"><img src="design-assets/views/sleigh-front.png" alt="雪橇正视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">俯视图 · TOP</span>
+                  <div class="view-frame"><img src="design-assets/views/sleigh-top.png" alt="雪橇俯视图灰模" /></div>
+                </div>
+              </div>
+              <figcaption class="views-caption">建模三视图 · 灰模渲染</figcaption>
+            </figure>
+            <div class="icon-info">
+              <span class="icon-label">ORNAMENT 02 · SLEIGH</span>
+              <h4>划雪橇 · 雪橇</h4>
+              <p>以侧视图为主视角：红色船形车厢、上翘的车头、金色卷边滑板与顶部蝴蝶结，是辨识度的关键。正视图控制 U 形开口宽度，俯视图确认双滑板平行间距与蝴蝶结位置。</p>
+              <span class="icon-file">bubble-ornaments/sleigh.glb</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="icon-row">
+          <div class="icon-ref">
+            <figure>
+              <img src="design-assets/icon-cassette.jpg" alt="圣诞磁带图标参考图" />
+              <figcaption>参考图 · 磁带</figcaption>
+            </figure>
+          </div>
+          <div class="icon-views">
+            <figure>
+              <div class="views-strip">
+                <div class="view-panel">
+                  <span class="view-label">正视图 · FRONT</span>
+                  <div class="view-frame"><img src="design-assets/views/cassette-front.png" alt="磁带正视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">侧视图 · SIDE</span>
+                  <div class="view-frame"><img src="design-assets/views/cassette-side.png" alt="磁带侧视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">俯视图 · TOP</span>
+                  <div class="view-frame"><img src="design-assets/views/cassette-top.png" alt="磁带俯视图灰模" /></div>
+                </div>
+              </div>
+              <figcaption class="views-caption">建模三视图 · 灰模渲染</figcaption>
+            </figure>
+            <div class="icon-info">
+              <span class="icon-label">ORNAMENT 03 · VIDEO</span>
+              <h4>圣诞介绍小视频 · 磁带</h4>
+              <p>用复古磁带隐喻“播放一段圣诞故事”：红色外壳、金色标签面板、双卷轴与中央视窗。侧视图强调薄壳比例与圆角倒边，俯视图校准覆雪沿顶边分布的宽度。</p>
+              <span class="icon-file">bubble-ornaments/cassette.glb</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="icon-row">
+          <div class="icon-ref">
+            <figure>
+              <img src="design-assets/icon-tree.jpg" alt="圣诞树图标参考图" />
+              <figcaption>参考图 · 圣诞树</figcaption>
+            </figure>
+          </div>
+          <div class="icon-views">
+            <figure>
+              <div class="views-strip">
+                <div class="view-panel">
+                  <span class="view-label">正视图 · FRONT</span>
+                  <div class="view-frame"><img src="design-assets/views/tree-front.png" alt="圣诞树正视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">侧视图 · SIDE</span>
+                  <div class="view-frame"><img src="design-assets/views/tree-side.png" alt="圣诞树侧视图灰模" /></div>
+                </div>
+                <div class="view-panel">
+                  <span class="view-label">俯视图 · TOP</span>
+                  <div class="view-frame"><img src="design-assets/views/tree-top.png" alt="圣诞树俯视图灰模" /></div>
+                </div>
+              </div>
+              <figcaption class="views-caption">建模三视图 · 灰模渲染</figcaption>
+            </figure>
+            <div class="icon-info">
+              <span class="icon-label">ORNAMENT 04 · IP</span>
+              <h4>圣诞 IP 设计 · 圣诞树</h4>
+              <p>三层塔形树冠、金色五角星、悬挂金球与斑驳积雪共同构成“松松”IP 的视觉锚点。三视图以中轴为基准，确定每层树冠的外径递减比例和挂饰的交错排布。</p>
+              <span class="icon-file">bubble-ornaments/tree.glb</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 05 小项目 -->
+    <section class="section" id="projects">
+      <div class="section-head">
+        <span class="num">05</span>
+        <div>
+          <p class="eyebrow">FOUR MINI PROJECTS</p>
+          <h2>四个小项目 · 环绕城堡的惊喜</h2>
+          <p class="sub">四颗泡泡对应四个独立页面，统一入口、统一返回逻辑。</p>
+        </div>
+      </div>
+      <div class="project-grid">
+        <a class="project-card" href="games/fruit/index.html">
+          <img src="design-assets/icon-apple.jpg" alt="水果切切乐" />
+          <div class="pc-body"><h4>水果切切乐</h4><p>戳破苹果泡泡进入切水果小游戏，以轻快的切割反馈延续开盒的爽感。</p><span class="pc-link">ENTER GAME →</span></div>
+        </a>
+        <a class="project-card" href="games/sleigh/index.html">
+          <img src="design-assets/icon-sleigh.jpg" alt="划雪橇" />
+          <div class="pc-body"><h4>划雪橇</h4><p>坐上金色雪橇滑过雪夜，用速度感与音效把节日气氛推向高潮。</p><span class="pc-link">ENTER GAME →</span></div>
+        </a>
+        <a class="project-card" href="videos/index.html">
+          <img src="design-assets/icon-cassette.jpg" alt="圣诞节介绍小视频" />
+          <div class="pc-body"><h4>圣诞节介绍小视频</h4><p>点击磁带泡泡播放圣诞主题短片，用影像补充节日文化与故事背景。</p><span class="pc-link">PLAY VIDEO →</span></div>
+        </a>
+        <a class="project-card" href="games/tree/index.html">
+          <img src="design-assets/icon-tree.jpg" alt="圣诞 IP 设计" />
+          <div class="pc-body"><h4>圣诞 IP 设计 · 松松</h4><p>以圣诞树为视觉锚点，展开 IP 形象互动，让吉祥物成为可亲近的节日伙伴。</p><span class="pc-link">MEET SONGSONG →</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 06 技术与总结 -->
+    <section class="section tinted" id="tech">
+      <div class="section-inner">
+        <div class="section-head">
+          <span class="num">06</span>
+          <div>
+            <p class="eyebrow">IMPLEMENTATION & SUMMARY</p>
+            <h2>交互细节与实现总结</h2>
+            <p class="sub">用轻量技术承载完整的节日叙事。</p>
+          </div>
+        </div>
+        <div class="tech-grid">
+          <div class="tech-card">
+            <h3>技术与结构</h3>
+            <ul>
+              <li>3D 场景使用 <code>model-viewer</code> 加载 GLB 模型，限制缩放与平移，仅保留左右环视。</li>
+              <li>四颗泡泡采用独立透明热区，避免 3D 模型点击穿透造成的交互失灵。</li>
+              <li>子页面返回时通过 <code>#castle</code> 直达城堡状态，跳过开盒动画。</li>
+              <li>尊重 <code>prefers-reduced-motion</code>，低动态偏好下弱化粒子与雪花。</li>
+              <li>所有资源使用相对路径，便于整体部署与迁移。</li>
+            </ul>
+          </div>
+          <div class="tech-card">
+            <h3>设计复盘</h3>
+            <ul>
+              <li><strong>一致性：</strong>城堡、泡泡与四个图标共享红 / 金 / 雪白材质语言，四段旅程看起来属于同一个世界。</li>
+              <li><strong>节奏感：</strong>开盒爆发 → 城堡舒展 → 泡泡轻盈 → 小游戏专注 → 渐黑收尾，情绪曲线完整。</li>
+              <li><strong>可拓展：</strong>三视图为后续模型迭代提供标准，新增项目只需补充一颗泡泡与对应页面。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="closing">
+          <p>愿这个冬天，所有美好都如约而至。</p>
+          <small>MERRY CHRISTMAS · NOEL 2026</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="doc-footer">圣诞奇境 · 网页设计说明 · 设计过程与建模三视图展示</footer>
+
+  <script>
+    (function () {
+      var progress = document.getElementById("progress");
+      var links = Array.prototype.slice.call(document.querySelectorAll(".doc-nav nav a"));
+      var sections = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+      function update() {
+        var h = document.documentElement;
+        var max = h.scrollHeight - h.clientHeight;
+        progress.style.width = (max > 0 ? (h.scrollTop || document.body.scrollTop) / max * 100 : 0) + "%";
+        var current = -1;
+        sections.forEach(function (s, i) {
+          if (s && s.getBoundingClientRect().top <= 140) current = i;
+        });
+        links.forEach(function (a, i) { a.classList.toggle("active", i === current); });
+      }
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      update();
+    })();
+  </script>
+</body>
+</html>

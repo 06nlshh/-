@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07172c">
+  <title>圣诞影像 · 圣诞介绍影片</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d243b'/%3E%3Crect x='10' y='16' width='44' height='32' rx='6' fill='%23f6d98a'/%3E%3Ccircle cx='24' cy='32' r='7' fill='%230d243b'/%3E%3Ccircle cx='40' cy='32' r='7' fill='%230d243b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+      --ink: #f5f8ff;
+      --muted: #a9bad1;
+      --gold: #ffd76b;
+      --panel: rgba(15, 34, 57, .86);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 20px 34px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% -12%, rgba(52, 104, 158, .36), transparent 55%),
+        radial-gradient(ellipse at 90% 92%, rgba(20, 77, 91, .26), transparent 38%),
+        #071426;
+      overflow-x: hidden;
+    }
+    /* 飘雪背景 */
+    .snow-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .snow-backdrop span {
+      position: absolute; top: -6vh; left: var(--x);
+      width: var(--s); height: var(--s);
+      border-radius: 50%; background: #fff; opacity: var(--o);
+      animation: snowFall var(--d) linear var(--delay) infinite;
+    }
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(var(--drift), 112vh, 0); }
+    }
+    .page { position: relative; z-index: 1; width: min(1120px, 100%); margin: 0 auto; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 2px 16px; }
+    .back-button { position: relative; z-index: 10; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid #e4b85c66; border-radius: 13px; color: #ffe8ad; background: rgba(7, 21, 39, .74); cursor: pointer; font-size: 12px; font-weight: 700; white-space: nowrap; backdrop-filter: blur(8px); box-shadow: 0 6px 18px #0002; transition: .18s ease; }
+    .back-button:hover { transform: translateY(-2px); background: #1d3858; border-color: #ffd76baa; }
+    .back-button:active { transform: translateY(0); }
+    .back-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .back-arrow { font-size: 17px; line-height: 1; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(255,255,255,.18); border-radius: 15px; background: linear-gradient(145deg,#244869,#122a45); font-size: 24px; box-shadow: 0 8px 26px #0005; }
+    .brand h1 { margin: 0; font-size: clamp(17px, 3vw, 22px); letter-spacing: .04em; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+    .season-tag { padding: 8px 12px; color: #ffe8ad; border: 1px solid #e4b85c55; border-radius: 99px; background: #d29d2612; font-size: 12px; white-space: nowrap; }
+
+    .video-shell { position: relative; overflow: hidden; border: 1px solid #b5d3f32a; border-radius: 22px; background: #0b1c31; box-shadow: 0 30px 90px #0008, 0 2px 0 #fff1 inset; }
+    .video-stage { position: relative; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 76vh; background: #050e1b; object-fit: contain; }
+    .video-error { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: linear-gradient(160deg, #0e2037, #071426); }
+    .video-error.is-visible { display: flex; }
+    .video-error-icon { font-size: 44px; filter: drop-shadow(0 6px 14px #0006); }
+    .video-error strong { font-size: 17px; letter-spacing: .03em; }
+    .video-error p { max-width: 460px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.9; }
+    .video-error code { color: #ffe0a0; }
+    .video-caption { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 15px 20px; border-top: 1px solid #ffffff14; background: linear-gradient(180deg, rgba(255,255,255,.03), transparent); }
+    .caption-copy strong { display: block; font-size: 15px; letter-spacing: .04em; }
+    .caption-hint { color: #ffe0a0; font-size: 11px; letter-spacing: .06em; }
+    .video-actions { display: flex; gap: 9px; }
+    .soft-button { padding: 9px 15px; border: 1px solid #e4b85c66; border-radius: 12px; color: #ffe8ad; background: #ffffff08; cursor: pointer; font-size: 12px; font-weight: 700; transition: .18s ease; }
+    .soft-button:hover { transform: translateY(-2px); background: #1d3858; border-color: #ffd76baa; }
+    .soft-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .footer { display: flex; justify-content: space-between; gap: 12px; padding: 13px 4px 0; color: #9dafc5; font-size: 11px; }
+    .footer strong { color: #d9e5f4; font-weight: 700; }
+
+    /* ===== 返回城堡时的泡泡横飘转场（与雪橇页面一致） ===== */
+    .bubble-drift { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; }
+    .drift-castle { position: absolute; inset: 0; z-index: 1; background: url("castle-preview.jpg") center center / cover no-repeat; opacity: 0; animation: driftCastle 1050ms ease-in-out 180ms forwards; }
+    @keyframes driftCastle { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+    .drift-bubble {
+      position: absolute; z-index: 2; left: -18vw; top: var(--top);
+      width: var(--size); height: var(--size);
+      border: 1px solid rgba(255,255,255,.72); border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.28) 26%, rgba(255,232,190,.12) 55%, rgba(150,205,235,.24) 78%, rgba(255,255,255,.5) 100%);
+      opacity: 0; will-change: transform, opacity;
+      animation: driftAcross var(--duration) linear var(--delay) forwards;
+    }
+    @keyframes driftAcross {
+      0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(.55); }
+      14%  { opacity: .92; }
+      82%  { opacity: .92; }
+      100% { opacity: 0; transform: translate3d(132vw, var(--rise), 0) scale(1.15); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .drift-castle { opacity: 1; animation: none; }
+      .drift-bubble, .snow-backdrop { display: none; }
+    }
+    @media (max-width: 620px) {
+      body { padding: 15px 10px 24px; }
+      .masthead { margin-bottom: 11px; gap: 9px; }
+      .back-button { padding: 8px 10px; font-size: 11px; }
+      .brand-icon { width: 39px; height: 39px; }
+      .season-tag { padding: 7px 9px; font-size: 10px; }
+      .video-shell { border-radius: 16px; }
+      .video-caption { padding: 12px 14px; }
+      .footer { font-size: 10px; }
+    }
+    @media (max-width: 400px) {
+      .season-tag { display: none; }
+      .back-label { display: none; }
+      .back-button { padding: 8px; }
+    }
+    @media (max-height: 700px) {
+      body { height: 100vh; min-height: 0; padding-top: 12px; padding-bottom: 12px; overflow: hidden; }
+      .page { display: flex; height: 100%; flex-direction: column; }
+      .video-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .video-stage { flex: 1; min-height: 0; display: flex; }
+      video { height: 100%; max-height: none; aspect-ratio: auto; }
+      .footer { flex: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-backdrop" id="snowBackdrop" aria-hidden="true"></div>
+  <main class="page">
+    <header class="masthead">
+      <button class="back-button" id="back-to-castle" type="button" aria-label="返回城堡互动页">
+        <span class="back-arrow" aria-hidden="true">←</span><span class="back-label">返回</span>
+      </button>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎞️</div>
+        <div><h1>圣诞影像</h1><p>CHRISTMAS STORY</p></div>
+      </div>
+      <div class="season-tag">✦ 圣诞限定 · 冬日祝福 ✦</div>
+    </header>
+
+    <section class="video-shell" aria-label="圣诞介绍影片">
+      <div class="video-stage">
+        <video id="christmasVideo" controls autoplay muted playsinline preload="auto" aria-label="圣诞介绍视频" src="christmas-intro.mp4">
+          您的浏览器不支持视频播放，请更换 Chrome / Edge 等现代浏览器打开。
+        </video>
+        <div class="video-error" id="videoError" role="alert">
+          <div class="video-error-icon" aria-hidden="true">🎞️</div>
+          <strong>视频暂时无法加载</strong>
+          <p>视频文件缺失或浏览器无法解码。请确认 <code>videos/christmas-intro.mp4</code> 与本页面在同一目录，或换用 Chrome / Edge 等现代浏览器打开。</p>
+        </div>
+      </div>
+      <div class="video-caption">
+        <div class="caption-copy">
+          <strong>把冬天的祝福，讲给你听</strong>
+        </div>
+        <div class="video-actions">
+          <button class="soft-button" id="replay-video" type="button">↻ 重播</button>
+        </div>
+        <span class="caption-hint">♪ 视频已静音自动播放，点击右下角图标可开启声音</span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><strong>提示：</strong>点击左上角「返回」回到圣诞城堡</span>
+      <span>愿这个冬天，所有美好都如约而至 ✨</span>
+    </footer>
+  </main>
+
+
+  <script>
+    (() => {
+      "use strict";
+      // 返回目标：上一级 christmas-gift 目录的城堡互动页（videos/ 只相隔一层）
+      const CASTLE_PAGE_URL = "../index.html#castle";
+      let leaving = false;
+
+      /* ---------- 背景飘雪 ---------- */
+      function buildSnow() {
+        const backdrop = document.getElementById("snowBackdrop");
+        const count = window.innerWidth < 700 ? 30 : 55;
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < count; i += 1) {
+          const flake = document.createElement("span");
+          flake.style.setProperty("--x", `${(Math.random() * 100).toFixed(2)}vw`);
+          flake.style.setProperty("--s", `${(2 + Math.random() * 5).toFixed(1)}px`);
+          flake.style.setProperty("--o", (0.2 + Math.random() * 0.6).toFixed(2));
+          flake.style.setProperty("--d", `${(8 + Math.random() * 14).toFixed(1)}s`);
+          flake.style.setProperty("--delay", `-${(Math.random() * 20).toFixed(1)}s`);
+          flake.style.setProperty("--drift", `${((Math.random() * 2 - 1) * 12).toFixed(1)}vw`);
+          fragment.appendChild(flake);
+        }
+        backdrop.appendChild(fragment);
+      }
+
+      /* ---------- 返回城堡：泡泡横飘转场（与雪橇小游戏一致） ---------- */
+      function goBackToCastle() {
+        if (leaving) return;
+        leaving = true;
+        const video = document.getElementById("christmasVideo");
+        if (video) video.pause();
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          window.location.href = CASTLE_PAGE_URL;
+          return;
+        }
+        const overlay = document.createElement("div");
+        overlay.className = "bubble-drift";
+        overlay.setAttribute("aria-hidden", "true");
+        const fragment = document.createDocumentFragment();
+        const count = 26;
+        for (let i = 0; i < count; i += 1) {
+          const bubble = document.createElement("span");
+          bubble.className = "drift-bubble";
+          bubble.style.setProperty("--size", `${Math.round(18 + Math.random() * 86)}px`);
+          bubble.style.setProperty("--top", `${(Math.random() * 100).toFixed(1)}vh`);
+          bubble.style.setProperty("--delay", `${Math.round(Math.random() * 380)}ms`);
+          bubble.style.setProperty("--duration", `${Math.round(820 + Math.random() * 620)}ms`);
+          bubble.style.setProperty("--rise", `${Math.round((Math.random() * 2 - 1) * 70)}px`);
+          fragment.appendChild(bubble);
+        }
+        const castle = document.createElement("div");
+        castle.className = "drift-castle";
+        overlay.append(castle, fragment);
+        document.body.appendChild(overlay);
+        window.setTimeout(() => { window.location.href = CASTLE_PAGE_URL; }, 1650);
+      }
+
+      buildSnow();
+      document.getElementById("back-to-castle").addEventListener("click", goBackToCastle);
+      document.getElementById("replay-video").addEventListener("click", () => {
+        const video = document.getElementById("christmasVideo");
+        if (!video) return;
+        video.currentTime = 0;
+        const play = video.play();
+        if (play && typeof play.catch === "function") play.catch(() => {});
+      });
+      // 提前缓存转场用的城堡图，避免点击返回时才开始下载造成卡顿
+      window.addEventListener("load", () => { const preload = new Image(); preload.src = "castle-preview.jpg"; });
+
+      // 视频加载失败时显示明确提示，避免只剩一片黑屏
+      const video = document.getElementById("christmasVideo");
+      const videoError = document.getElementById("videoError");
+      function showVideoError() {
+        if (videoError) videoError.classList.add("is-visible");
+      }
+      function tryPlay() {
+        const play = video.play();
+        if (play && typeof play.catch === "function") play.catch(() => {});
+      }
+      if (video) {
+        // 标准外部 MP4 源：所有现代浏览器（含预览面板内核）都能直接播放
+        video.addEventListener("error", showVideoError);
+        tryPlay();
+        window.setTimeout(() => {
+          if (video.readyState < 1 && video.error) showVideoError();
+        }, 8000);
+      }
+    })();
+  </script>
+
+  </body>
+</html>

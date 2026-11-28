@@ -1,0 +1,11 @@
+- generic [active] [ref=e1]:
+  - button "返回城堡互动页" [ref=e3] [cursor=pointer]:
+    - generic [aria-hidden] [ref=e4]: ←
+    - generic [ref=e5]: 返回
+  - generic:
+    - paragraph: MAKE A WISH · 2026
+    - heading "最后一个愿望" [level=1]
+  - generic:
+    - generic: 🖐 张开手掌 · 粒子散落
+    - generic: 握拳汇聚成圣诞树 · 张开重新散落 · 也可点击屏幕 / 空格键切换
+  - generic [ref=e8]: 手势捕捉

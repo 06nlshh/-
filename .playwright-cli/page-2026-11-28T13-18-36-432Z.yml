@@ -1,0 +1,21 @@
+- generic [active] [ref=f3e1]:
+  - button "返回城堡互动页" [ref=f3e2] [cursor=pointer]:
+    - generic [aria-hidden] [ref=f3e3]: ←
+    - generic [ref=f3e4]: 返回
+  - generic [ref=f3e5]:
+    - heading "松松 SongSong" [level=1] [ref=f3e6]
+    - paragraph [ref=f3e7]: Q版圣诞树 · 3D 模型预览
+  - generic [ref=f3e8]:
+    - button "正面" [ref=f3e9] [cursor=pointer]
+    - button "左前45°" [ref=f3e10] [cursor=pointer]
+    - button "左侧" [ref=f3e11] [cursor=pointer]
+    - button "背面" [ref=f3e12] [cursor=pointer]
+    - button "右侧" [ref=f3e13] [cursor=pointer]
+    - button "顶视" [ref=f3e14] [cursor=pointer]
+    - button "底视" [ref=f3e15] [cursor=pointer]
+  - generic [ref=f3e16]: 🖱️ 拖拽旋转 · 滚轮缩放
+  - link "查看角色设计稿" [ref=f3e17] [cursor=pointer]:
+    - /url: design_sheet.html
+    - generic [aria-hidden] [ref=f3e18]: 📐
+    - generic [ref=f3e19]: 角色设计稿
+  - generic [ref=f3e20]: 模型加载中…

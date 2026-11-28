@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圣诞城堡 · 3D 互动模型</title>
+  <link rel="icon" href="../assets/castle-scene.jpg" />
+  <script type="module" src="./model-viewer.min.js"></script>
+  <style>
+    :root {
+      --gold: #f6d98a;
+      --cream: #fff7e6;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --sans: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #0b1020;
+      color: var(--cream);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-width: 960px;
+      min-height: 620px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse 46% 52% at 62% 48%, rgba(255, 205, 127, .18), transparent 70%),
+        radial-gradient(ellipse 70% 70% at 50% 50%, #1b2540 0%, #0b1020 78%);
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 52%, rgba(4, 6, 14, .55) 100%);
+    }
+
+    .snow { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+
+    .snowflake {
+      position: absolute;
+      top: -12vh;
+      left: var(--x);
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 0 8px rgba(255,255,255,.5);
+      opacity: var(--opacity);
+      animation: snowfall var(--duration) linear var(--delay) infinite;
+    }
+
+    @keyframes snowfall {
+      0%   { transform: translate3d(0, -12vh, 0); }
+      100% { transform: translate3d(var(--drift), 114vh, 0); }
+    }
+
+    .topbar {
+      position: absolute;
+      z-index: 10;
+      top: 32px;
+      left: 5vw;
+      right: 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(246,217,138,.55);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 17px;
+      background: rgba(28,20,30,.32);
+      box-shadow: 0 0 24px rgba(246,217,138,.15);
+    }
+
+    .brand-text { display: flex; flex-direction: column; gap: 2px; }
+    .brand-name { font-family: var(--serif); font-size: 15px; letter-spacing: .22em; }
+    .brand-sub { font-size: 9px; letter-spacing: .32em; color: rgba(255,247,230,.55); }
+
+    .back-link {
+      padding: 10px 18px;
+      border: 1px solid rgba(246,217,138,.35);
+      border-radius: 999px;
+      background: rgba(24,18,28,.36);
+      color: rgba(255,247,230,.85);
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-decoration: none;
+      transition: background 250ms ease, color 250ms ease;
+    }
+
+    .back-link:hover { background: rgba(246,217,138,.16); color: #fff5d6; }
+
+    .intro {
+      position: absolute;
+      z-index: 10;
+      left: 6vw;
+      top: 21vh;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: .36em;
+    }
+
+    .intro h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(38px, 3.7vw, 58px);
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-shadow: 0 8px 28px rgba(0,0,0,.45);
+    }
+
+    .intro h1 span {
+      background: linear-gradient(105deg, #fff5d6 0%, var(--gold) 45%, #d7a24d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .desc {
+      margin: 22px 0 0;
+      font-size: 13px;
+      line-height: 1.95;
+      letter-spacing: .06em;
+      color: rgba(255,247,230,.72);
+    }
+
+    .viewer-wrap {
+      position: absolute;
+      z-index: 4;
+      left: 30vw;
+      right: 3vw;
+      top: 6vh;
+      bottom: 14vh;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+      background: transparent;
+      cursor: grab;
+    }
+
+    model-viewer:active { cursor: grabbing; }
+
+    .loading {
+      position: absolute;
+      z-index: 8;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      border: 1px solid rgba(246,217,138,.3);
+      border-radius: 999px;
+      background: rgba(14,18,32,.72);
+      backdrop-filter: blur(10px);
+      color: rgba(255,247,230,.85);
+      font-size: 12px;
+      letter-spacing: .16em;
+      transition: opacity 400ms ease;
+    }
+
+    .loading span {
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(246,217,138,.3);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 900ms linear infinite;
+    }
+
+    .loading.hidden { opacity: 0; pointer-events: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hint {
+      position: absolute;
+      z-index: 10;
+      left: 65vw;
+      top: 9vh;
+      padding: 8px 16px;
+      border: 1px solid rgba(246,217,138,.28);
+      border-radius: 999px;
+      background: rgba(20,16,28,.38);
+      backdrop-filter: blur(8px);
+      color: rgba(255,247,230,.78);
+      font-size: 11px;
+      letter-spacing: .18em;
+      pointer-events: none;
+    }
+
+    .control-panel {
+      position: absolute;
+      z-index: 12;
+      left: 65vw;
+      bottom: 26px;
+      transform: translateX(-50%);
+      width: min(620px, 64vw);
+      padding: 18px 24px 16px;
+      border: 1px solid rgba(246,217,138,.24);
+      border-radius: 18px;
+      background: rgba(16,20,34,.66);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      font-size: 12px;
+      letter-spacing: .2em;
+      color: rgba(255,247,230,.72);
+    }
+
+    .angle { color: var(--gold); font-family: var(--serif); font-size: 17px; }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      margin: 6px 0;
+      appearance: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(246,217,138,.28), var(--gold), rgba(246,217,138,.28));
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 3px solid #fff5d6;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 16px rgba(246,217,138,.7);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: 3px solid #fff5d6;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 10px;
+      letter-spacing: .12em;
+      color: rgba(255,247,230,.45);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .buttons button {
+      flex: 1;
+      padding: 9px 6px;
+      border: 1px solid rgba(246,217,138,.28);
+      border-radius: 999px;
+      background: rgba(246,217,138,.04);
+      color: rgba(255,247,230,.78);
+      font-size: 11px;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: background 240ms ease, color 240ms ease, border-color 240ms ease;
+    }
+
+    .buttons button:hover,
+    .buttons button.active {
+      background: rgba(246,217,138,.18);
+      border-color: rgba(246,217,138,.65);
+      color: #fff5d6;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake { display: none; }
+      .loading span { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="snow" id="snow" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <div class="brand-text">
+          <span class="brand-name">NOEL · 2026</span>
+          <span class="brand-sub">3D CASTLE VIEWER</span>
+        </div>
+      </div>
+      <a class="back-link" href="../index.html">← 返回互动首页</a>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">3D VIEW · 圣诞城堡</p>
+      <h1>转动一座<br /><span>圣诞奇境</span></h1>
+      <p class="desc">按住画面左右拖动，或使用下方滑杆，在 180° 范围内欣赏城堡的每个角度。</p>
+    </section>
+
+    <div class="viewer-wrap">
+      <div class="loading" id="loading"><span></span> 正在载入城堡模型…</div>
+      <model-viewer
+        id="castleViewer"
+        src="./castle-glb.glb"
+        alt="圣诞城堡 3D 模型"
+        camera-controls
+        touch-action="pan-y"
+        min-camera-orbit="-90deg 55deg 70%"
+        max-camera-orbit="90deg 95deg 165%"
+        camera-orbit="0deg 75deg 110%"
+        field-of-view="28deg"
+        shadow-intensity="1"
+        exposure="1.15"
+        environment-image="neutral"
+        interaction-prompt="none"
+        loading="eager">
+      </model-viewer>
+    </div>
+
+    <div class="hint">左右拖动 · 180° 旋转</div>
+
+    <section class="control-panel" aria-label="模型旋转控制">
+      <div class="control-header">
+        <span>视角旋转</span>
+        <span class="angle" id="angleLabel">0°</span>
+      </div>
+      <input type="range" id="rotateSlider" min="-90" max="90" value="0" step="1" aria-label="旋转角度" />
+      <div class="range-labels"><span>左 90°</span><span>正面</span><span>右 90°</span></div>
+      <div class="buttons">
+        <button type="button" id="autoBtn">自动摆动</button>
+        <button type="button" id="zoomInBtn">放大</button>
+        <button type="button" id="zoomOutBtn">缩小</button>
+        <button type="button" id="resetBtn">重置视角</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const snowContainer = document.getElementById("snow");
+      const viewer = document.getElementById("castleViewer");
+      const slider = document.getElementById("rotateSlider");
+      const angleLabel = document.getElementById("angleLabel");
+      const loading = document.getElementById("loading");
+      const autoBtn = document.getElementById("autoBtn");
+      const zoomInBtn = document.getElementById("zoomInBtn");
+      const zoomOutBtn = document.getElementById("zoomOutBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      let zoom = 110;
+      let loaded = false;
+      let auto = false;
+      let autoDirection = 1;
+      let autoTimer = null;
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function createSnow() {
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < 55; i += 1) {
+          const flake = document.createElement("span");
+          flake.className = "snowflake";
+          flake.style.setProperty("--x", `${Math.random() * 100}vw`);
+          flake.style.setProperty("--size", `${(2 + Math.random() * 4).toFixed(1)}px`);
+          flake.style.setProperty("--opacity", (0.2 + Math.random() * 0.6).toFixed(2));
+          flake.style.setProperty("--duration", `${(9 + Math.random() * 13).toFixed(1)}s`);
+          flake.style.setProperty("--delay", `-${(Math.random() * 20).toFixed(1)}s`);
+          flake.style.setProperty("--drift", `${((Math.random() * 2 - 1) * 14).toFixed(1)}vw`);
+          fragment.appendChild(flake);
+        }
+        snowContainer.appendChild(fragment);
+      }
+
+      function setAngle(degrees) {
+        const angle = clamp(degrees, -90, 90);
+        viewer.cameraOrbit = `${angle}deg 75deg ${zoom}%`;
+        slider.value = String(Math.round(angle));
+        angleLabel.textContent = `${Math.round(angle)}°`;
+      }
+
+      function setZoom(value) {
+        zoom = clamp(value, 70, 165);
+        setAngle(Number(slider.value));
+      }
+
+      function stopAuto() {
+        if (!auto) return;
+        auto = false;
+        window.clearInterval(autoTimer);
+        autoBtn.classList.remove("active");
+        autoBtn.textContent = "自动摆动";
+      }
+
+      function startAuto() {
+        if (auto) return;
+        auto = true;
+        autoBtn.classList.add("active");
+        autoBtn.textContent = "停止摆动";
+        autoTimer = window.setInterval(() => {
+          let next = Number(slider.value) + autoDirection * 1.2;
+          if (next >= 90) { next = 90; autoDirection = -1; }
+          if (next <= -90) { next = -90; autoDirection = 1; }
+          setAngle(next);
+        }, 32);
+      }
+
+      slider.addEventListener("input", function () {
+        stopAuto();
+        setAngle(Number(slider.value));
+      });
+
+      autoBtn.addEventListener("click", function () {
+        if (auto) stopAuto(); else startAuto();
+      });
+
+      zoomInBtn.addEventListener("click", function () { setZoom(zoom - 12); });
+      zoomOutBtn.addEventListener("click", function () { setZoom(zoom + 12); });
+
+      resetBtn.addEventListener("click", function () {
+        stopAuto();
+        zoom = 110;
+        autoDirection = 1;
+        setAngle(0);
+      });
+
+      viewer.addEventListener("pointerdown", stopAuto);
+
+      viewer.addEventListener("camera-change", function () {
+        if (!loaded) return;
+        const theta = viewer.getCameraOrbit().theta * 180 / Math.PI;
+        const angle = Math.round(clamp(theta, -90, 90));
+        slider.value = String(angle);
+        angleLabel.textContent = `${angle}°`;
+      });
+
+      viewer.addEventListener("load", function () {
+        loaded = true;
+        loading.classList.add("hidden");
+      });
+
+      viewer.addEventListener("error", function () {
+        loading.textContent = "模型加载失败，请刷新重试";
+      });
+
+      createSnow();
+    })();
+  </script>
+</body>
+</html>
