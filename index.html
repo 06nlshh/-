@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="圣诞礼盒互动网站：点击雪夜街头的红色礼盒，开启一座被点亮的圣诞城堡。" />
+  <title>圣诞奇境 · 打开这份惊喜</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81f36'/%3E%3Cpath d='M32 10v44M10 32h44' stroke='%23f6d98a' stroke-width='7'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="assets/castle-scene-empty.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // 从游戏返回时，在样式解析前就标记为城堡直达，避免先闪一帧礼盒画面
+    if (location.hash === "#castle") document.documentElement.classList.add("is-direct-return");
+  </script>
+  <script type="module" src="castle-model/model-viewer.min.js"></script>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <!-- 场景图层 -->
+    <div class="scene scene--gift" aria-hidden="true"></div>
+    <div class="scene scene--castle" aria-hidden="true"></div>
+
+    <!-- 第二场景中的 3D 城堡，可左右 180° 拖拽旋转 -->
+    <model-viewer
+      id="sceneCastle"
+      class="scene-castle"
+      src="castle-model/castle-glb.glb"
+      alt="可左右旋转的圣诞城堡 3D 模型"
+      camera-controls
+      disable-pan
+      disable-zoom
+      touch-action="none"
+      min-camera-orbit="-90deg 78deg 105%"
+      max-camera-orbit="90deg 78deg 105%"
+      camera-orbit="0deg 78deg 105%"
+      field-of-view="26deg"
+      shadow-intensity="1"
+      exposure="1.15"
+      environment-image="neutral"
+      interaction-prompt="none"
+      loading="eager">
+    </model-viewer>
+
+    <!-- 环绕城堡悬浮的四个泡泡装饰：苹果 → 雪橇 → 磁带 → 圣诞树 -->
+    <div class="ornament-orbit" id="ornamentOrbit">
+      <div class="ornament" data-ornament="apple">
+        <div class="ornament-visual">
+          <model-viewer
+            class="ornament-model"
+            data-src="bubble-ornaments/apple.glb"
+            alt="透明泡泡中的圣诞苹果"
+            environment-image="neutral"
+            shadow-intensity="0"
+            exposure="1.05"
+            interaction-prompt="none"
+            loading="eager">
+          </model-viewer>
+          <span class="ornament-hit" aria-hidden="true"></span>
+          <span class="ornament-hint" aria-hidden="true">戳破泡泡 · 切水果</span>
+        </div>
+      </div>
+      <!-- 苹果泡泡独立热区：跟随整条轨道，任何位置都可点击 -->
+      <button
+        class="ornament-tap-target"
+        id="appleTapTarget"
+        type="button"
+        aria-label="戳破苹果泡泡，进入切水果小游戏">
+      </button>
+      <div class="ornament" data-ornament="sleigh">
+        <div class="ornament-visual">
+          <model-viewer
+            class="ornament-model"
+            data-src="bubble-ornaments/sleigh.glb"
+            alt="透明泡泡中的圣诞雪橇"
+            environment-image="neutral"
+            shadow-intensity="0"
+            exposure="1.05"
+            interaction-prompt="none"
+            loading="eager">
+          </model-viewer>
+          <span class="ornament-hit" aria-hidden="true"></span>
+          <span class="ornament-hint" aria-hidden="true">戳破泡泡 · 开始滑行</span>
+        </div>
+      </div>
+      <!-- 雪橇泡泡独立热区：跟随整条轨道，任何位置都可点击 -->
+      <button
+        class="ornament-tap-target"
+        id="sleighTapTarget"
+        type="button"
+        aria-label="戳破雪橇泡泡，进入圣诞雪橇小游戏">
+      </button>
+      <div class="ornament" data-ornament="cassette">
+        <div class="ornament-visual">
+          <model-viewer
+            class="ornament-model"
+            data-src="bubble-ornaments/cassette.glb"
+            alt="透明泡泡中的圣诞磁带"
+            environment-image="neutral"
+            shadow-intensity="0"
+            exposure="1.05"
+            interaction-prompt="none"
+            loading="eager">
+          </model-viewer>
+          <span class="ornament-hit" aria-hidden="true"></span>
+          <span class="ornament-hint" aria-hidden="true">戳破泡泡 · 圣诞介绍</span>
+        </div>
+      </div>
+      <!-- 磁带泡泡独立热区：跟随整条轨道，任何位置都可点击 -->
+      <button
+        class="ornament-tap-target"
+        id="cassetteTapTarget"
+        type="button"
+        aria-label="戳破磁带泡泡，播放圣诞介绍视频">
+      </button>
+      <div class="ornament" data-ornament="tree">
+        <div class="ornament-visual">
+          <model-viewer
+            class="ornament-model"
+            data-src="bubble-ornaments/tree.glb"
+            alt="透明泡泡中的圣诞树"
+            environment-image="neutral"
+            shadow-intensity="0"
+            exposure="1.05"
+            interaction-prompt="none"
+            loading="eager">
+          </model-viewer>
+          <span class="ornament-hit" aria-hidden="true"></span>
+          <span class="ornament-hint" aria-hidden="true">戳破泡泡 · 遇见松松</span>
+        </div>
+      </div>
+      <!-- 圣诞树泡泡独立热区：跟随整条轨道，任何位置都可点击 -->
+      <button
+        class="ornament-tap-target"
+        id="treeTapTarget"
+        type="button"
+        aria-label="戳破圣诞树泡泡，进入松松 IP 形象互动页">
+      </button>
+    </div>
+
+    <!-- 开盒动画层：礼盒盖、光芒、粒子 -->
+    <div class="lid" aria-hidden="true"></div>
+    <div class="flash" aria-hidden="true"></div>
+    <div class="snow" id="snow" aria-hidden="true"></div>
+    <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- 顶部品牌栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <div class="brand-text">
+          <span class="brand-name">NOEL · 2026</span>
+          <span class="brand-sub">A CHRISTMAS WISH</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="season-pill">MERRY CHRISTMAS</span>
+      </div>
+    </header>
+
+    <!-- 初始文案 -->
+    <section class="intro" id="intro">
+      <p class="eyebrow">圣诞限定 · 互动惊喜</p>
+      <h1>打开这份<br /><span>圣诞奇境</span></h1>
+      <p class="intro-desc">飘雪的街角，藏着一份来自冬天的礼物。</p>
+      <div class="intro-line"></div>
+    </section>
+
+    <!-- 礼盒点击热区（对齐画面中央的红色礼盒） -->
+    <button class="gift-hit" id="giftHit" type="button" aria-label="打开圣诞礼盒">
+      <span class="gift-aura"></span>
+      <span class="gift-ring"></span>
+      <span class="gift-tooltip">点击礼盒 · 开启惊喜</span>
+    </button>
+
+    <!-- 开启后的文案 -->
+    <section class="reveal-card" id="revealCard" aria-live="polite">
+      <p class="reveal-eyebrow">SURPRISE UNLOCKED</p>
+      <h2>圣诞城堡<br /><span>已为你点亮</span></h2>
+      <p class="reveal-desc">愿这个冬天，所有美好都如约而至。</p>
+    </section>
+
+    <!-- 左下角：设计说明（上） / 结束旅程（下） -->
+    <div class="journey-actions" id="journeyActions">
+      <a class="design-note" id="designNote" href="design.html" aria-label="查看本网页的设计说明">
+        <span class="end-journey-mark" aria-hidden="true">✧</span>
+        <span class="end-journey-label">设计说明</span>
+        <span class="end-journey-arrow" aria-hidden="true">→</span>
+      </a>
+      <button class="end-journey" id="endJourney" type="button" aria-label="结束旅程，进入粒子圣诞树互动">
+        <span class="end-journey-mark" aria-hidden="true">✦</span>
+        <span class="end-journey-label">结束旅程</span>
+        <span class="end-journey-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <!-- 底部提示 -->
+    <footer class="footer" id="footer">
+      <span class="footer-dot"></span>
+      <span id="footerText">点击画面中央的红色礼盒，开启圣诞惊喜</span>
+    </footer>
+
+    <!-- 结束旅程时整页渐黑遮罩 -->
+    <div class="fade-to-black" id="fadeToBlack" aria-hidden="true"></div>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>
